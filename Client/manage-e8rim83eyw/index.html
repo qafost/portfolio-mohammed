@@ -16,21 +16,11 @@
   <div class="card">
     <h1>لوحة التحكم</h1>
     <p class="muted">هذه الصفحة لصاحب الموقع فقط. التعديل لا يتم إلا بتوكن GitHub الخاص بك.</p>
-    <form id="login-form" autocomplete="off">
-      <div id="unlock-box" hidden>
-        <label for="unlock-pass">عبارة السر (لفتح التوكن المحفوظ)</label>
-        <input id="unlock-pass" type="password" autocomplete="off">
-        <button class="btn primary" type="submit" data-mode="unlock">فتح</button>
-        <button class="btn ghost" type="button" id="forget-btn">مسح التوكن المحفوظ</button>
-      </div>
-      <div id="token-box">
-        <label for="token">توكن GitHub</label>
-        <input id="token" type="password" dir="ltr" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="github_pat_...">
-        <label for="pass">عبارة سر (اختياري)</label>
-        <input id="pass" type="password" autocomplete="off" placeholder="لو كتبتها يتحفظ التوكن مشفّرًا على جهازك">
-        <p class="hint">بدون عبارة سر: التوكن يبقى في هذا التبويب فقط ويتمسح لما تقفله.</p>
-        <button class="btn primary" type="submit" data-mode="token">دخول</button>
-      </div>
+    <form id="login-form" autocomplete="off" novalidate>
+      <label for="token">توكن GitHub (بيبدأ بـ github_pat_)</label>
+      <input id="token" class="secret" type="text" name="gh-fine-grained-code" dir="ltr" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="github_pat_...">
+      <p class="hint">ده مش ADMIN_TOKEN. رمز الرسائل (ADMIN_TOKEN) بيتكتب بعد الدخول، في تبويب "الرسائل". الجلسة بتفضل 10 دقايق من آخر نشاط.</p>
+      <button id="login-btn" class="btn primary" type="submit">تحقّق وادخل</button>
       <p id="login-msg" class="msg" role="alert"></p>
     </form>
   </div>
