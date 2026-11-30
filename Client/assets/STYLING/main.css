@@ -762,29 +762,3 @@ html { overflow-x: clip; }
 }
 
 .stage-grid, .stage-orb, .stage-word { translate: var(--px, 0) var(--py, 0); }
-
-
-/* ==========================================================
-   GSAP mode: GSAP owns entrance, scroll and hover motion.
-   Ambient CSS loops stay only where GSAP does not touch the property.
-   ========================================================== */
-.gsap-pending h1 .line > *,
-.gsap-pending .availability,
-.gsap-pending .hero-lower,
-.gsap-pending .stage-portrait,
-.gsap-pending .stage-caption { opacity: 0; }
-
-.gsap-on .header-bar,
-.gsap-on .availability,
-.gsap-on h1 .line > *,
-.gsap-on .hero-lower,
-.gsap-on .hero-hello,
-.gsap-on .hero-description,
-.gsap-on .hero-actions,
-.gsap-on .stage-portrait,
-.gsap-on .stage-caption,
-.gsap-on .marquee-track,
-.gsap-on .stage-ring { animation: none; }
-.gsap-on .reveal { opacity: 1; transform: none; transition: none; }
-.gsap-on .hero-stage { will-change: clip-path; }
-.gsap-on .button-primary, .gsap-on .header-cta { will-change: transform; }
