@@ -30,7 +30,7 @@
       if (icon) icon.textContent = lightModeIsActive ? '☾' : '☀';
     }
     const themeColor = document.querySelector('meta[name="theme-color"]');
-    if (themeColor) themeColor.content = nextTheme === 'light' ? '#f5efe4' : '#0e0d0b';
+    if (themeColor) themeColor.content = nextTheme === 'light' ? '#f4f1ea' : '#121311';
     if (save) {
       try { localStorage.setItem('portfolio-theme', nextTheme); } catch (_) { /* Storage may be unavailable. */ }
     }
@@ -38,7 +38,7 @@
 
   let savedTheme = null;
   try { savedTheme = localStorage.getItem('portfolio-theme'); } catch (_) { /* Use the default theme. */ }
-  setTheme(savedTheme === 'light' ? 'light' : 'dark', false);
+  setTheme(savedTheme === 'dark' ? 'dark' : 'light', false);
   themeButton?.addEventListener('click', () => {
     setTheme(root.dataset.theme === 'dark' ? 'light' : 'dark');
   });

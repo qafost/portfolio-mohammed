@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="theme-color" content="#0e0d0b">
+  <meta name="theme-color" content="#f4f1ea">
 
   <!-- SEO -->
   <meta name="description" content="معرض أعمال محمد خالد — مطوّر واجهات أمامية أصمم تجارب ويب عصرية وسريعة ومتجاوبة.">
@@ -32,7 +32,7 @@
   <!-- Fonts -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Readex+Pro:wght@300;400;500;600;700&family=Sora:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Alexandria:wght@200;300;400;500;600&family=Instrument+Serif:ital@0;1" rel="stylesheet">
 
   <!-- CSS -->
   <link rel="stylesheet" href="assets/STYLING/main.css">
@@ -51,7 +51,7 @@
     <div class="header-bar">
 
       <a class="brand" href="#home" aria-label="محمد خالد — الصفحة الرئيسية">
-        <img class="brand-logo" src="assets/IMAGES/٢٠٢٥٠٩٠٢_١٤٥٧٥٧.jpg" alt="شعار محمد خالد" width="40" height="40">
+        <img class="brand-logo" src="assets/IMAGES/٢٠٢٥٠٩٠٢_١٤٥٧٥٧.jpg" alt="شعار محمد خالد" width="36" height="36">
         <span class="brand-name">
           محمد خالد
           <small>مطوّر واجهات أمامية</small>
@@ -68,9 +68,9 @@
 
       <div class="header-actions">
         <button class="theme-toggle" id="theme-toggle" type="button" aria-label="تبديل المظهر">
-          <span class="theme-toggle-icon" aria-hidden="true">☀</span>
+          <span class="theme-toggle-icon" aria-hidden="true">☾</span>
         </button>
-        <a class="header-cta" href="#contact">لنعمل معًا</a>
+        <a class="header-cta" href="#contact">لنعمل معًا <span aria-hidden="true">↗</span></a>
         <button class="menu-toggle" id="menu" type="button" aria-expanded="false" aria-controls="primary-nav" aria-label="فتح القائمة">
           <span></span><span></span>
         </button>
@@ -81,88 +81,59 @@
 
   <main id="main">
 
-    <div class="aurora" aria-hidden="true">
-      <span class="blob blob-a"></span>
-      <span class="blob blob-b"></span>
-      <span class="blob blob-c"></span>
-    </div>
-
     <!-- Hero -->
     <section class="hero section-wrap" id="home">
 
-      <div class="hero-copy">
-
-        <div class="availability">
-          <span class="availability-dot"></span>
-          متاح لفرص العمل والمشاريع الجديدة
-        </div>
-
-        <p class="hero-hello">مرحبًا، أنا <b>محمد خالد</b></p>
-
-        <h1>
-          أحوّل الأفكار إلى
-          <span class="gradient-text">تجارب رقمية</span>
-          تستحق التفاعل.
-        </h1>
-
-        <p class="hero-description">
-          مطوّر واجهات أمامية أهتم بالتفاصيل. أبني مواقع سريعة،
-          سهلة الاستخدام، وتعمل بسلاسة على كل الشاشات.
-        </p>
-
-        <div class="hero-actions">
-          <a class="button button-primary" href="#projects">
-            استكشف أعمالي
-            <span aria-hidden="true">↓</span>
-          </a>
-          <a class="button button-quiet" href="#contact">
-            دعنا نتحدث
-            <span aria-hidden="true">↗</span>
-          </a>
-        </div>
-
+      <div class="availability">
+        <span class="availability-dot"></span>
+        متاح لفرص العمل والمشاريع الجديدة
       </div>
 
-      <div class="hero-art" aria-label="بطاقة تعريفية لمحمد خالد">
+      <h1>
+        أحوّل الأفكار إلى
+        <em>تجارب رقمية</em>
+        تستحق التفاعل.
+      </h1>
 
-        <div class="portrait-glow" aria-hidden="true"></div>
+      <div class="hero-lower">
 
-        <div class="portrait-frame">
-          <img
-            src="assets/IMAGES/personal.png"
-            alt="صورة محمد خالد"
-            class="portrait"
-            width="500"
-            height="600"
-            onerror="this.style.display='none'; this.parentElement.classList.add('portrait-fallback')"
-          >
+        <div class="hero-copy">
+          <p class="hero-hello">مرحبًا، أنا <b>محمد خالد</b></p>
+
+          <p class="hero-description">
+            مطوّر واجهات أمامية أهتم بالتفاصيل. أبني مواقع سريعة،
+            سهلة الاستخدام، وتعمل بسلاسة على كل الشاشات.
+          </p>
+
+          <div class="hero-actions">
+            <a class="button button-primary" href="#projects">
+              استكشف أعمالي
+              <span aria-hidden="true">↓</span>
+            </a>
+            <a class="button button-quiet" href="#contact">
+              دعنا نتحدث
+              <span aria-hidden="true">↗</span>
+            </a>
+          </div>
         </div>
 
-        <div class="floating-chip chip-code" aria-hidden="true">
-          <span class="chip-icon">&lt;/&gt;</span>
-          <span><strong>كود نظيف</strong><small>HTML · CSS · JS</small></span>
-        </div>
-
-        <div class="floating-chip chip-responsive" aria-hidden="true">
-          <span class="chip-icon">▣</span>
-          <span><strong>متجاوب</strong><small>لكل الشاشات</small></span>
-        </div>
+        <figure class="hero-art">
+          <div class="portrait-frame">
+            <img
+              src="assets/IMAGES/personal.png"
+              alt="صورة محمد خالد"
+              class="portrait"
+              width="500"
+              height="600"
+              onerror="this.style.display='none'; this.parentElement.classList.add('portrait-fallback')"
+            >
+          </div>
+          <figcaption>محمد خالد <span>مطوّر واجهات أمامية</span></figcaption>
+        </figure>
 
       </div>
-
-      <a class="scroll-cue" href="#about" aria-label="انزل إلى القسم التالي">
-        <span aria-hidden="true">↓</span>
-      </a>
 
     </section>
-
-    <!-- Marquee -->
-    <div class="ticker" aria-hidden="true">
-      <div class="ticker-track">
-        <span>HTML5</span><span>CSS3</span><span>JavaScript</span><span>Responsive</span><span>Git &amp; GitHub</span><span>UI / UX</span>
-        <span>HTML5</span><span>CSS3</span><span>JavaScript</span><span>Responsive</span><span>Git &amp; GitHub</span><span>UI / UX</span>
-      </div>
-    </div>
 
     <!-- About -->
     <section class="about section-wrap section-block" id="about">
@@ -202,8 +173,8 @@
           <span>اهتمام بالتفاصيل</span>
         </div>
         <div class="stat stat-note">
-          <span class="stat-star">✳</span>
-          <span>كل مشروع فرصة<br>للتعلّم والتطوّر.</span>
+          <span class="stat-star" aria-hidden="true">✳</span>
+          <span>كل مشروع فرصة للتعلّم والتطوّر.</span>
         </div>
       </div>
 
@@ -356,9 +327,9 @@
         </article>
 
         <div class="project-coming">
-          <span class="coming-star">✳</span>
+          <span class="coming-star" aria-hidden="true">✳</span>
           <p class="eyebrow">مساحة لمشروعك القادم</p>
-          <h3>العمل الجيد<br>يبدأ بفكرة.</h3>
+          <h3>العمل الجيد يبدأ بفكرة.</h3>
           <a href="#contact" class="text-link">
             ابدأ محادثة
             <span aria-hidden="true">↙</span>
@@ -381,7 +352,7 @@
 
           <h2>
             لنبنِ شيئًا
-            <span class="gradient-text">مميزًا معًا.</span>
+            <em>مميزًا معًا.</em>
           </h2>
 
           <p>
