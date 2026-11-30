@@ -37,6 +37,7 @@
   <!-- CSS -->
   <link rel="stylesheet" href="assets/STYLING/main.css">
   <link rel="stylesheet" href="assets/STYLING/responsive.css">
+  <link rel="stylesheet" href="assets/STYLING/extras.css">
 
   <!-- Motion: GSAP + ScrollTrigger are vendored locally (no CDN). -->
   <script>
@@ -49,6 +50,7 @@
   <script src="assets/APPS/vendor/ScrollTrigger.min.js" defer></script>
   <script src="assets/APPS/app.js" defer></script>
   <script src="assets/APPS/motion.js" defer></script>
+  <script src="assets/APPS/motion-plus.js" defer></script>
 </head>
 
 <body>
@@ -75,6 +77,7 @@
 </svg>
 
   <div class="scroll-progress" aria-hidden="true"></div>
+  <div class="cursor-glow" aria-hidden="true"></div>
 
   <a class="skip-link" href="#main">انتقل إلى المحتوى</a>
 
@@ -115,6 +118,13 @@
 
     <!-- Hero -->
     <section class="hero section-wrap" id="home">
+      <div class="hero-shapes" aria-hidden="true">
+        <svg class="shape shape-1" viewBox="0 0 24 24"><use href="#i-asterisk"/></svg>
+        <svg class="shape shape-2" viewBox="0 0 24 24"><use href="#i-asterisk"/></svg>
+        <span class="shape shape-3"></span>
+        <span class="shape shape-4"></span>
+        <svg class="shape shape-5" viewBox="0 0 24 24"><use href="#i-code"/></svg>
+      </div>
 
       <div class="availability">
         <span class="availability-dot"></span>
@@ -179,6 +189,51 @@
       </div>
     </section>
 
+
+    <!-- Showcase (motion) -->
+    <section class="showcase section-wrap section-block" id="showcase">
+      <div class="section-heading">
+        <p class="eyebrow"><span class="section-number">&#10033;</span> نظرة سريعة</p>
+        <h2 class="split-words">
+          لمحة من مشاريعي،
+          <span class="muted-heading">كما تظهر على الشاشة.</span>
+        </h2>
+      </div>
+
+      <div class="show-stage" aria-hidden="true">
+        <span class="chip chip-a">HTML</span>
+        <span class="chip chip-b">CSS</span>
+        <span class="chip chip-c">JS</span>
+        <span class="chip chip-d">Git</span>
+
+        <div class="device browser" data-depth="1">
+          <div class="device-bar"><i></i><i></i><i></i><span>ibn-ayoub</span></div>
+          <div class="device-screen"><img class="pan-img" src="assets/MEDIA/proj-ibn-ayoub.webp" alt="" width="1100" height="688" loading="lazy"></div>
+        </div>
+
+        <div class="device phone" data-depth="2">
+          <div class="phone-notch"></div>
+          <div class="device-screen"><img class="pan-img pan-img-v" src="assets/MEDIA/proj-odin.webp" alt="" width="1100" height="688" loading="lazy"></div>
+        </div>
+
+        <div class="device clip" data-depth="3">
+          <div class="device-bar"><i></i><i></i><i></i><span>jolt</span></div>
+          <div class="device-screen"><img class="pan-img pan-img-c" src="assets/MEDIA/proj-jolt.webp" alt="" width="1100" height="688" loading="lazy"></div>
+        </div>
+      </div>
+
+      <div class="code-card" aria-hidden="true">
+        <div class="device-bar"><i></i><i></i><i></i><span>developer.js</span></div>
+        <pre dir="ltr"><code id="typed-code" data-text="const developer = {&#10;  name: 'Mohammed Khaled',&#10;  role: 'Front-end',&#10;  tools: ['HTML', 'CSS', 'JS', 'Git'],&#10;  learning: true&#10;};"></code><span class="caret"></span></pre>
+      </div>
+    </section>
+
+    <!-- Big text bands -->
+    <div class="bands" aria-hidden="true">
+      <div class="band band-a"><div class="band-track"><span>HTML</span><b>&#10033;</b><span>CSS</span><b>&#10033;</b><span>JavaScript</span><b>&#10033;</b><span>Responsive</span><b>&#10033;</b><span>UI / UX</span><b>&#10033;</b><span>Git</span><b>&#10033;</b><span>HTML</span><b>&#10033;</b><span>CSS</span><b>&#10033;</b><span>JavaScript</span><b>&#10033;</b><span>Responsive</span><b>&#10033;</b><span>UI / UX</span><b>&#10033;</b><span>Git</span><b>&#10033;</b></div></div>
+      <div class="band band-b"><div class="band-track"><span>Front-end</span><b>&#10033;</b><span>Mohammed Khaled</span><b>&#10033;</b><span>Front-end</span><b>&#10033;</b><span>Mohammed Khaled</span><b>&#10033;</b><span>Front-end</span><b>&#10033;</b><span>Mohammed Khaled</span><b>&#10033;</b><span>Front-end</span><b>&#10033;</b><span>Mohammed Khaled</span><b>&#10033;</b></div></div>
+    </div>
+
     <!-- About -->
     <section class="about section-wrap section-block" id="about">
 
@@ -207,8 +262,8 @@
 
       <div class="about-stats">
         <div class="stat">
-          <strong>01</strong>
-          <span>مشروع معروض</span>
+          <strong>08</strong>
+          <span>مشاريع معروضة</span>
         </div>
         <div class="stat">
           <strong>06</strong>
@@ -220,6 +275,15 @@
         </div>
       </div>
 
+    </section>
+
+    <!-- Photo bands (decorative stock photos, green-tinted) -->
+    <section class="photo-band" aria-label="أجواء العمل">
+      <div class="photo-frame"><img class="photo-img" src="assets/MEDIA/desk.webp" alt="لابتوب بجانب نبتة على مكتب" width="1400" height="934" loading="lazy"></div>
+      <div class="photo-text section-wrap">
+        <p class="eyebrow">كيف أحب أن أعمل</p>
+        <p class="photo-quote">مساحة هادئة، وتفاصيل مرتبة،<br>وكود واضح.</p>
+      </div>
     </section>
 
     <!-- Skills -->
@@ -297,67 +361,149 @@
           </h2>
         </div>
         <span class="project-counter">
-          <b id="project-count">01</b>
+          <b id="project-count">08</b>
           / مشاريع
         </span>
       </div>
 
       <div class="project-filters" role="group" aria-label="تصفية المشاريع">
-        <button class="filter-button active" type="button" data-filter="all">الكل <span>01</span></button>
+        <button class="filter-button active" type="button" data-filter="all">الكل <span>08</span></button>
         <button class="filter-button" type="button" data-filter="html">HTML</button>
         <button class="filter-button" type="button" data-filter="css">CSS</button>
         <button class="filter-button" type="button" data-filter="js">JavaScript</button>
+        <button class="filter-button" type="button" data-filter="ts">TypeScript</button>
+        <button class="filter-button" type="button" data-filter="python">Python</button>
+        <button class="filter-button" type="button" data-filter="cpp">C++</button>
       </div>
 
       <div class="projects-grid" id="projects-grid" aria-live="polite">
 
-        <article class="project-card" data-technologies="html css js">
-
-          <a
-            class="project-visual"
-            href="https://res.cloudinary.com/deuirrt5e/image/upload/v1785515158/20260731_192332_ajs5f4.jpg"
-            target="_blank"
-            rel="noopener noreferrer"
-            aria-label="عرض صورة مشروع المتجر الإلكتروني"
-          >
-            <img
-              src="https://res.cloudinary.com/deuirrt5e/image/upload/v1785515158/20260731_192332_ajs5f4.jpg"
-              alt="معاينة واجهة متجر إلكتروني"
-              loading="lazy"
-              onerror="this.parentElement.classList.add('project-image-fallback'); this.remove()"
-            >
+                <article class="project-card" data-technologies="html css js">
+          <a class="project-visual" href="https://qafost.github.io/Ibn-Ayoub-E-commerce/" target="_blank" rel="noopener noreferrer" aria-label="معاينة متجر ابن أيوب">
+            <img src="assets/MEDIA/proj-ibn-ayoub.webp" alt="معاينة متجر ابن أيوب" width="1100" height="688" loading="lazy">
             <span class="project-open" aria-hidden="true"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-arrow-up-right"/></svg></span>
             <span class="project-visual-label">مشروع 01</span>
           </a>
-
           <div class="project-body">
-
-            <div class="project-info">
-              <div>
-                <span class="project-type">واجهة متجر إلكتروني</span>
-                <h3>E-Commerce Interface</h3>
-              </div>
-            </div>
-
-            <p class="project-description">
-              واجهة متجر بتصميم متجاوب وتنقّل واضح،
-              تعرض المنتجات بشكل مرتب على مختلف الأجهزة.
-            </p>
-
+            <div class="project-info"><div><span class="project-type">متجر هدايا وتحف</span><h3>متجر ابن أيوب للهدايا</h3></div></div>
+            <p class="project-description">متجر إلكتروني لبيع الهدايا والتحف الفنية. فيه تسجيل دخول عبر Supabase، وسلة تسوق، ولوحة تحكم، وتصميم متجاوب.</p>
             <div class="project-bottom">
-              <div class="tag-list">
-                <span>HTML</span>
-                <span>CSS</span>
-                <span>JavaScript</span>
-              </div>
-              <a class="project-link" href="#contact" aria-label="اسألني عن مشروع المتجر">
-                اسألني عن المشروع
-                <svg class="icon" aria-hidden="true" focusable="false"><use href="#i-arrow-up-right"/></svg>
-              </a>
+              <div class="tag-list"><span>HTML</span><span>CSS</span><span>JavaScript</span><span>Supabase</span></div>
+              <div class="project-links"><a class="project-link" href="https://qafost.github.io/Ibn-Ayoub-E-commerce/" target="_blank" rel="noopener noreferrer">الموقع <svg class="icon" aria-hidden="true" focusable="false"><use href="#i-arrow-up-right"/></svg></a><a class="project-link project-link-quiet" href="https://github.com/qafost/Ibn-Ayoub-E-commerce" target="_blank" rel="noopener noreferrer">الكود <svg class="icon" aria-hidden="true" focusable="false"><use href="#i-github"/></svg></a></div>
             </div>
-
           </div>
+        </article>
 
+        <article class="project-card" data-technologies="html css js">
+          <a class="project-visual" href="https://qafost.github.io/E-commerce-Jolt/" target="_blank" rel="noopener noreferrer" aria-label="معاينة واجهة المتجر">
+            <img src="assets/MEDIA/proj-jolt.webp" alt="معاينة واجهة المتجر" width="1100" height="688" loading="lazy">
+            <span class="project-open" aria-hidden="true"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-arrow-up-right"/></svg></span>
+            <span class="project-visual-label">مشروع 02</span>
+          </a>
+          <div class="project-body">
+            <div class="project-info"><div><span class="project-type">واجهة متجر إلكتروني</span><h3>E-Commerce Jolt</h3></div></div>
+            <p class="project-description">واجهة متجر بتصميم متجاوب وتنقّل واضح، تعرض المنتجات بشكل مرتب على مختلف الأجهزة.</p>
+            <div class="project-bottom">
+              <div class="tag-list"><span>HTML</span><span>CSS</span><span>JavaScript</span></div>
+              <div class="project-links"><a class="project-link" href="https://qafost.github.io/E-commerce-Jolt/" target="_blank" rel="noopener noreferrer">الموقع <svg class="icon" aria-hidden="true" focusable="false"><use href="#i-arrow-up-right"/></svg></a><a class="project-link project-link-quiet" href="https://github.com/qafost/E-commerce-Jolt" target="_blank" rel="noopener noreferrer">الكود <svg class="icon" aria-hidden="true" focusable="false"><use href="#i-github"/></svg></a></div>
+            </div>
+          </div>
+        </article>
+
+        <article class="project-card" data-technologies="ts js">
+          <a class="project-visual" href="https://odin-games.vercel.app" target="_blank" rel="noopener noreferrer" aria-label="معاينة منصة المدرب الذكي">
+            <img src="assets/MEDIA/proj-odin.webp" alt="معاينة منصة المدرب الذكي" width="1100" height="688" loading="lazy">
+            <span class="project-open" aria-hidden="true"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-arrow-up-right"/></svg></span>
+            <span class="project-visual-label">مشروع 03</span>
+          </a>
+          <div class="project-body">
+            <div class="project-info"><div><span class="project-type">واجهة عربية وذكاء اصطناعي</span><h3>منصة المدرب الذكي</h3></div></div>
+            <p class="project-description">صفحة هبوط وصفحة دردشة، مع رفع صورة لاستخراج النص منها (OCR) وتحليله عبر خدمة Ollama.</p>
+            <div class="project-bottom">
+              <div class="tag-list"><span>TypeScript</span><span>JavaScript</span><span>Node.js</span></div>
+              <div class="project-links"><a class="project-link" href="https://odin-games.vercel.app" target="_blank" rel="noopener noreferrer">الموقع <svg class="icon" aria-hidden="true" focusable="false"><use href="#i-arrow-up-right"/></svg></a><a class="project-link project-link-quiet" href="https://github.com/qafost/odin--games" target="_blank" rel="noopener noreferrer">الكود <svg class="icon" aria-hidden="true" focusable="false"><use href="#i-github"/></svg></a></div>
+            </div>
+          </div>
+        </article>
+
+        <article class="project-card" data-technologies="ts">
+          <a class="project-visual" href="https://eslam-okasha.vercel.app" target="_blank" rel="noopener noreferrer" aria-label="معاينة مشروع إسلام عكاشة">
+            <img src="assets/MEDIA/proj-eo.webp" alt="معاينة مشروع إسلام عكاشة" width="1100" height="688" loading="lazy">
+            <span class="project-open" aria-hidden="true"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-arrow-up-right"/></svg></span>
+            <span class="project-visual-label">مشروع 04</span>
+          </a>
+          <div class="project-body">
+            <div class="project-info"><div><span class="project-type">متجر ولوحة تحكم</span><h3>مشروع إسلام عكاشة</h3></div></div>
+            <p class="project-description">واجهة متجر ولوحة تحكم لمشروع إسلام عكاشة، مكتوبة بـ TypeScript.</p>
+            <div class="project-bottom">
+              <div class="tag-list"><span>TypeScript</span></div>
+              <div class="project-links"><a class="project-link" href="https://eslam-okasha.vercel.app" target="_blank" rel="noopener noreferrer">الموقع <svg class="icon" aria-hidden="true" focusable="false"><use href="#i-arrow-up-right"/></svg></a><a class="project-link project-link-quiet" href="https://github.com/qafost/Project-EO" target="_blank" rel="noopener noreferrer">الكود <svg class="icon" aria-hidden="true" focusable="false"><use href="#i-github"/></svg></a></div>
+            </div>
+          </div>
+        </article>
+
+        <article class="project-card" data-technologies="html css js">
+          <a class="project-visual" href="https://github.com/qafost/eslam-okasha-maps" target="_blank" rel="noopener noreferrer" aria-label="صفحة المشروع على GitHub">
+            <img src="assets/MEDIA/proj-eslam-office.webp" alt="صفحة المشروع على GitHub" width="1100" height="688" loading="lazy">
+            <span class="project-open" aria-hidden="true"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-arrow-up-right"/></svg></span>
+            <span class="project-visual-label">مشروع 05</span>
+          </a>
+          <div class="project-body">
+            <div class="project-info"><div><span class="project-type">موقع تعريفي</span><h3>مكتب إسلام عكاشة</h3></div></div>
+            <p class="project-description">موقع تعريفي بسيط لمكتب جملة، فيه شات صغير يرد على استفسارات العملاء عن المواعيد والفروع والتواصل.</p>
+            <div class="project-bottom">
+              <div class="tag-list"><span>HTML</span><span>CSS</span><span>JavaScript</span></div>
+              <div class="project-links"><a class="project-link project-link-quiet" href="https://github.com/qafost/eslam-okasha-maps" target="_blank" rel="noopener noreferrer">الكود <svg class="icon" aria-hidden="true" focusable="false"><use href="#i-github"/></svg></a></div>
+            </div>
+          </div>
+        </article>
+
+        <article class="project-card" data-technologies="ts">
+          <a class="project-visual" href="https://github.com/qafost/Sglha" target="_blank" rel="noopener noreferrer" aria-label="صفحة المشروع على GitHub">
+            <img src="assets/MEDIA/proj-sglha.webp" alt="صفحة المشروع على GitHub" width="1100" height="688" loading="lazy">
+            <span class="project-open" aria-hidden="true"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-arrow-up-right"/></svg></span>
+            <span class="project-visual-label">مشروع 06</span>
+          </a>
+          <div class="project-body">
+            <div class="project-info"><div><span class="project-type">تطبيق ملاحظات</span><h3>Sglha | سجّلها</h3></div></div>
+            <p class="project-description">منصة ملاحظات بالذكاء الاصطناعي، فكرتها أن ترسل كلامك عبر واتساب فيتحوّل إلى ملاحظة منظمة.</p>
+            <div class="project-bottom">
+              <div class="tag-list"><span>TypeScript</span><span>React</span><span>AI</span></div>
+              <div class="project-links"><a class="project-link project-link-quiet" href="https://github.com/qafost/Sglha" target="_blank" rel="noopener noreferrer">الكود <svg class="icon" aria-hidden="true" focusable="false"><use href="#i-github"/></svg></a></div>
+            </div>
+          </div>
+        </article>
+
+        <article class="project-card" data-technologies="cpp">
+          <a class="project-visual" href="https://github.com/qafost/compiler-nujz" target="_blank" rel="noopener noreferrer" aria-label="صفحة المشروع على GitHub">
+            <img src="assets/MEDIA/proj-nujz.webp" alt="صفحة المشروع على GitHub" width="1100" height="688" loading="lazy">
+            <span class="project-open" aria-hidden="true"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-arrow-up-right"/></svg></span>
+            <span class="project-visual-label">مشروع 07</span>
+          </a>
+          <div class="project-body">
+            <div class="project-info"><div><span class="project-type">لغة برمجة تعليمية</span><h3>Nujz</h3></div></div>
+            <p class="project-description">لغة برمجة تعليمية مبنية بلغة C++، تقوم على فكرة «البرمجة العاطفية» حيث يكون للمتغيرات مشاعر.</p>
+            <div class="project-bottom">
+              <div class="tag-list"><span>C++</span></div>
+              <div class="project-links"><a class="project-link project-link-quiet" href="https://github.com/qafost/compiler-nujz" target="_blank" rel="noopener noreferrer">الكود <svg class="icon" aria-hidden="true" focusable="false"><use href="#i-github"/></svg></a></div>
+            </div>
+          </div>
+        </article>
+
+        <article class="project-card" data-technologies="python">
+          <a class="project-visual" href="https://github.com/qafost/qavento-AI" target="_blank" rel="noopener noreferrer" aria-label="صفحة المشروع على GitHub">
+            <img src="assets/MEDIA/proj-qavento.webp" alt="صفحة المشروع على GitHub" width="1100" height="688" loading="lazy">
+            <span class="project-open" aria-hidden="true"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-arrow-up-right"/></svg></span>
+            <span class="project-visual-label">مشروع 08</span>
+          </a>
+          <div class="project-body">
+            <div class="project-info"><div><span class="project-type">نموذج دردشة</span><h3>qavento-AI</h3></div></div>
+            <p class="project-description">مشروع بايثون يبني نموذج دردشة ويدرّبه على النص الموجود في ملف البيانات. مخصص لنظام لينكس.</p>
+            <div class="project-bottom">
+              <div class="tag-list"><span>Python</span><span>AI</span></div>
+              <div class="project-links"><a class="project-link project-link-quiet" href="https://github.com/qafost/qavento-AI" target="_blank" rel="noopener noreferrer">الكود <svg class="icon" aria-hidden="true" focusable="false"><use href="#i-github"/></svg></a></div>
+            </div>
+          </div>
         </article>
 
         <div class="project-coming">
@@ -372,6 +518,13 @@
 
       </div>
 
+    </section>
+
+    <section class="photo-band photo-band-leaf" aria-label="خلفية">
+      <div class="photo-frame"><img class="photo-img" src="assets/MEDIA/leaf.webp" alt="ورقة نبات خضراء عن قرب" width="1400" height="934" loading="lazy"></div>
+      <div class="photo-text section-wrap">
+        <p class="photo-quote">أتعلم كل يوم،<br>وأبني بهدوء.</p>
+      </div>
     </section>
 
     <!-- Contact -->
@@ -436,7 +589,7 @@
       </span>
     </a>
 
-    <p>تصميم وبرمجة محمد خالد.</p>
+    <p>تصميم وبرمجة محمد خالد.<br><small class="credits">الصور الفوتوغرافية من <a href="https://unsplash.com/photos/macbook-pro-beside-green-plant-on-table-qVnyj4NYLZs" target="_blank" rel="noopener noreferrer">Mikey Harris</a> و<a href="https://unsplash.com/photos/macro-photography-of-green-leaf-Pz8Xh9mOQhs" target="_blank" rel="noopener noreferrer">Wengang Zhai</a> على <a href="https://unsplash.com" target="_blank" rel="noopener noreferrer">Unsplash</a>.</small></p>
 
     <div class="social-links">
       <a href="https://github.com/qafost" target="_blank" rel="noopener noreferrer" aria-label="GitHub"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-github"/></svg><span>GitHub</span></a>
