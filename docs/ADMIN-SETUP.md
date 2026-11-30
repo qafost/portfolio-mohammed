@@ -17,18 +17,19 @@
 5. اضغط Generate token وانسخه.
 6. افتح رابط لوحة التحكم، والصق التوكن. لو كتبت "عبارة سر" التوكن يتحفظ مشفّرًا على موبايلك. لو لأ، يفضل في التبويب ده بس.
 
-## صندوق الرسائل والشات (Cloudflare، مرة واحدة)
+## صندوق الرسائل والشات (Cloudflare، مرة واحدة، من الموبايل)
 
-الكود جاهز في مجلد `worker/`.
+الكود جاهز في مجلد `worker/`، مفيش حاجة تنسخها. الشات مخفي في الموقع لحد ما تحط رابط Worker حقيقي.
 
-1. Cloudflare Dashboard ثم Workers & Pages ثم Create ثم Import a repository، واختار `qafost/portfolio-mohammed`.
-2. Project name: `portfolio-inbox`. **Root directory: `worker`**. سيب أمر النشر الافتراضي. اضغط Deploy.
-3. لو قال إن قاعدة البيانات مش موجودة: Storage & Databases ثم D1 ثم Create database باسم `portfolio-inbox`، وبعدين Retry deployment.
-4. افتح الـ Worker ثم Settings ثم Variables and Secrets ثم Add ثم نوع **Secret**: الاسم `ADMIN_TOKEN` والقيمة كلمة سر طويلة عشوائية (30 حرف أو أكتر). احفظها عندك. هي اللي هتفتح بيها الرسائل في لوحة التحكم.
-5. انسخ رابط الـ Worker (بيبدأ بـ https وبينتهي بـ workers.dev).
-6. في لوحة التحكم ثم الرسائل: الصق الرابط ثم نشر. بعد دقيقة زر الشات يظهر في الموقع، وتفتح الرسائل برمز ADMIN_TOKEN.
+1. في Chrome فعّل "Desktop site" من قايمة النقط التلاتة، وادخل dash.cloudflare.com.
+2. Workers & Pages ثم Create ثم Import a repository، واختار `qafost/portfolio-mohammed`.
+3. Project name: `portfolio-inbox`. **Root directory: `worker`**. سيب الباقي واضغط Deploy.
+4. لو قال إن قاعدة البيانات مش موجودة: Storage & Databases ثم D1 ثم Create database باسم `portfolio-inbox`، وارجع اضغط Retry deployment.
+5. الـ Worker ثم Settings ثم Variables and Secrets ثم Add ثم نوع **Secret**: الاسم `ADMIN_TOKEN` والقيمة كلمة سر عشوائية 30 حرف أو أكتر. احفظها عندك بس، ومتبعتهاش لحد. اضغط Deploy.
+6. انسخ رابط الـ Worker (https://portfolio-inbox.xxxx.workers.dev، من غير / في الآخر).
+7. في لوحة التحكم ثم الرسائل: الصق الرابط ثم نشر. بعد دقيقة زر الشات يظهر في الموقع.
 
-إشعار على الإيميل (اختياري): أضف Secrets باسم `RESEND_API_KEY` و `NOTIFY_EMAIL` و `FROM_EMAIL` (حساب Resend مجاني).
+إشعار على الإيميل (اختياري): Secrets باسم `RESEND_API_KEY` و `NOTIFY_EMAIL` و `FROM_EMAIL`.
 
 ## الحماية
 
