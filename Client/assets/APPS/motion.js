@@ -1,14 +1,16 @@
 (() => {
   'use strict';
-  // GSAP + ScrollTrigger motion layer. Does nothing for reduced-motion users or if GSAP failed to load;
-  // the CSS animations and the IntersectionObserver reveal in app.js are the fallback.
+  // GSAP + ScrollTrigger motion layer. Does nothing if GSAP failed to load.
+  // With prefers-reduced-motion (Android "Remove animations" turns this on) it runs a gentle "lite" mode:
+  // short fades and small rises only. No scrub, parallax, clip-path, loops, count-up or hover motion.
   const root = document.documentElement;
-  const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  if (reduce || !window.gsap || !window.ScrollTrigger) { root.classList.remove('gsap-pending'); return; }
+  const lite = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (!window.gsap || !window.ScrollTrigger) { root.classList.remove('gsap-pending'); return; }
 
   const { gsap, ScrollTrigger } = window;
   gsap.registerPlugin(ScrollTrigger);
   root.classList.add('gsap-on');
+  if (lite) root.classList.add('gsap-lite');
   root.classList.remove('gsap-pending');
 
   const q = (s, c = document) => c.querySelector(s);
@@ -19,7 +21,14 @@
 
   // ---- Hero entrance ----
   const intro = gsap.timeline({ defaults: { ease } });
-  intro
+  if (lite) {
+    intro
+      .from('.header-bar', { opacity: 0, duration: .6 })
+      .fromTo('h1 .line > *', { yPercent: 40, opacity: 0 }, { yPercent: 0, opacity: 1, duration: .8, stagger: .1 }, .1)
+      .from('.availability, .hero-lower, .hero-actions .button', { y: 12, opacity: 0, duration: .6, stagger: .08 }, .3)
+      .fromTo('.stage-portrait', { opacity: 0, scale: 1.03 }, { opacity: 1, scale: 1, duration: 1.1 }, .4)
+      .fromTo('.stage-caption', { y: 14, opacity: 0 }, { y: 0, opacity: 1, duration: .7 }, .9);
+  } else intro
     .from('.header-bar', { y: -24, opacity: 0, duration: .8 })
     .from('.availability', { y: 16, opacity: 0, duration: .8 }, .1)
     .fromTo('h1 .line > *', { yPercent: 110, opacity: 1 }, { yPercent: 0, duration: 1.1, stagger: .14 }, .2)
@@ -29,11 +38,11 @@
     .fromTo('.stage-caption', { y: 30, opacity: 0 }, { y: 0, opacity: 1, duration: .9 }, 1.3);
 
   // Breathing on the portrait (scale only; scroll parallax uses yPercent).
-  intro.add(() => gsap.to('.stage-portrait', { scale: 1.025, duration: 4.5, ease: 'sine.inOut', yoyo: true, repeat: -1 }));
+  if (!lite) intro.add(() => gsap.to('.stage-portrait', { scale: 1.025, duration: 4.5, ease: 'sine.inOut', yoyo: true, repeat: -1 }));
 
   // ---- Portrait stage: scroll-driven ----
   const stage = q('.hero-stage');
-  if (stage) {
+  if (stage && !lite) {
     // Stage opens up like a window as it enters the viewport.
     gsap.fromTo(stage, { clipPath: 'inset(10% 5% 10% 5% round 32px)' }, {
       clipPath: 'inset(0% 0% 0% 0% round 0px)', ease: 'none',
@@ -69,7 +78,7 @@
 
   // ---- Marquee, speeds up with scroll velocity ----
   const track = q('.marquee-track');
-  if (track) {
+  if (track && !lite) {
     const loop = gsap.to(track, { xPercent: -50, duration: 26, ease: 'none', repeat: -1 });
     ScrollTrigger.create({
       onUpdate: (self) => {
@@ -84,10 +93,11 @@
   const set = (sel, vars) => {
     const els = qa(sel);
     if (!els.length) return;
-    gsap.set(els, { opacity: 0, ...vars.from });
+    const from = lite ? { y: 14 } : vars.from;
+    gsap.set(els, { opacity: 0, ...from });
     ScrollTrigger.batch(els, {
       start: 'top 88%', once: true,
-      onEnter: (b) => gsap.to(b, { opacity: 1, x: 0, y: 0, scale: 1, duration: .9, ease, stagger: .1, overwrite: true })
+      onEnter: (b) => gsap.to(b, { opacity: 1, x: 0, y: 0, scale: 1, duration: lite ? .6 : .9, ease, stagger: lite ? .06 : .1, overwrite: true })
     });
   };
   set('.section-heading', { from: { y: 36 } });
@@ -100,7 +110,7 @@
   set('.site-footer', { from: { y: 20 } });
 
   // Stat numbers count up.
-  qa('.stat strong').forEach((el) => {
+  if (!lite) qa('.stat strong').forEach((el) => {
     const end = parseInt(el.textContent, 10);
     if (!Number.isFinite(end)) return;
     const o = { v: 0 };
@@ -113,13 +123,13 @@
   });
 
   // Parallax on project images.
-  qa('.project-visual img').forEach((img) => {
+  if (!lite) qa('.project-visual img').forEach((img) => {
     gsap.fromTo(img, { yPercent: -6, scale: 1.12 }, { yPercent: 6, ease: 'none',
       scrollTrigger: { trigger: img.closest('.project-visual') || img, start: 'top bottom', end: 'bottom top', scrub: true } });
   });
 
   // ---- Hover effects (desktop) ----
-  if (fine) {
+  if (fine && !lite) {
     qa('.button-primary, .header-cta').forEach((el) => {
       const x = gsap.quickTo(el, 'x', { duration: .5, ease: 'power3.out' });
       const y = gsap.quickTo(el, 'y', { duration: .5, ease: 'power3.out' });
