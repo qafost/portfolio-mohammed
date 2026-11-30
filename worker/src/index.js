@@ -1,11 +1,16 @@
 // Visitor inbox for the portfolio. Cloudflare Worker + D1.
 // Public:  POST /api/message           (visitor sends a message, rate limited, spam-trapped)
 //          GET  /api/thread?vid=&after=  (visitor reads their own conversation; the random vid is the key)
-// Private: GET  /api/messages          (needs Authorization: Bearer <ADMIN_TOKEN>)
+// Private: GET  /api/messages          (needs Authorization: Bearer <owner's GitHub token>)
 //          POST /api/reply | /api/read | /api/delete | GET /api/ping   (same token)
-// ADMIN_TOKEN is a Worker secret that only the owner knows. It is never in the repo.
+// The owner is whoever holds a GitHub token with push access to OWNER_REPO (checked live against the GitHub API,
+// cached briefly in memory). The token is never stored or logged. ADMIN_TOKEN (Worker secret, optional) still works as a fallback.
+// Messages live only in D1. Nothing here writes message data to the repo.
 
 const MAX = { name: 80, contact: 120, message: 2000 };
+const OWNER_REPO = 'qafost/portfolio-mohammed';
+const GH_TTL = 5 * 60 * 1000;
+const ghCache = new Map(); // sha256(token) -> expiry. Only successful checks are cached. Memory only.
 let ready = false;
 
 const json = (data, status, cors) => new Response(JSON.stringify(data), {
@@ -58,13 +63,39 @@ function corsFor(request, env) {
   };
 }
 
+// GitHub says whether this token can push to the repo. Returns 'ok' | 'no' | 'down'.
+async function ghOwner(token, now) {
+  if (!/^(github_pat_|ghp_|gho_|ghu_)[A-Za-z0-9_]{20,500}$/.test(token)) return 'no';
+  const key = toHex(await sha(token));
+  const exp = ghCache.get(key);
+  if (exp && exp > now) return 'ok';
+  ghCache.delete(key);
+  let r;
+  try {
+    r = await fetch(`https://api.github.com/repos/${OWNER_REPO}`, {
+      headers: { Authorization: `Bearer ${token}`, Accept: 'application/vnd.github+json', 'X-GitHub-Api-Version': '2022-11-28', 'User-Agent': 'portfolio-inbox-worker' },
+    });
+  } catch (_) { return 'down'; }
+  if (r.status === 401 || r.status === 403 || r.status === 404) return 'no';
+  if (!r.ok) return 'down';
+  let d;
+  try { d = await r.json(); } catch (_) { return 'down'; }
+  if (!(d && d.full_name && d.full_name.toLowerCase() === OWNER_REPO && d.permissions && d.permissions.push === true)) return 'no';
+  if (ghCache.size > 50) ghCache.clear();
+  ghCache.set(key, now + GH_TTL);
+  return 'ok';
+}
+
 async function isOwner(request, env, db, ipKey) {
   const now = Date.now();
   if (await count(db, 'authfail', ipKey, now - 15 * 60 * 1000) >= 10) return 'locked';
-  const m = /^Bearer (.+)$/.exec(request.headers.get('Authorization') || '');
+  const m = /^Bearer (.{1,600})$/.exec(request.headers.get('Authorization') || '');
+  if (!m) { await hit(db, 'authfail', ipKey, now); return 'no'; }
   const secret = String(env.ADMIN_TOKEN || '');
-  if (secret.length < 16) return 'unconfigured';
-  if (secret.length >= 16 && m && await safeEqual(m[1], secret)) return 'ok';
+  if (secret.length >= 16 && await safeEqual(m[1], secret)) return 'ok';
+  const g = await ghOwner(m[1], now);
+  if (g === 'ok') return 'ok';
+  if (g === 'down') return 'unavailable';
   await hit(db, 'authfail', ipKey, now);
   return 'no';
 }
@@ -138,7 +169,7 @@ export default {
       if (!cors.ok && request.headers.get('Origin')) return json({ error: 'forbidden' }, 403, cors.headers);
       const auth = await isOwner(request, env, db, ipKey);
       if (auth === 'locked') return json({ error: 'too many attempts' }, 429, cors.headers);
-      if (auth === 'unconfigured') return json({ error: 'admin token not configured' }, 503, cors.headers);
+      if (auth === 'unavailable') return json({ error: 'cannot verify token right now' }, 503, cors.headers);
       if (auth !== 'ok') return json({ error: 'unauthorized' }, 401, cors.headers);
 
       if (url.pathname === '/api/ping') return json({ ok: true }, 200, cors.headers);
