@@ -171,3 +171,20 @@ img { height: auto; } .photo-img, .project-visual img { height: 100%; }
 .chat-form textarea { resize: none; min-height: 42px; max-height: 110px; }
 .chat-row { display: flex; gap: 8px; align-items: flex-end; }
 .chat-send { border: 0; border-radius: 12px; background: var(--accent); color: var(--on-accent); font: inherit; padding: 0 16px; min-height: 42px; cursor: pointer; }
+
+/* Custom cursor: fine pointers only (JS adds .has-cursor after the first mouse move) */
+.cur-dot, .cur-ring { display: none; }
+@media (hover: hover) and (pointer: fine) {
+  .cur-dot, .cur-ring { display: block; position: fixed; top: 0; left: 0; pointer-events: none; z-index: 9999; opacity: 0; will-change: transform; }
+  .has-cursor .cur-dot, .has-cursor .cur-ring { opacity: 1; }
+  .cur-dot { width: 7px; height: 7px; margin: -3.5px 0 0 -3.5px; border-radius: 50%; background: var(--accent); transition: opacity .25s, scale .25s; }
+  .cur-ring { width: 36px; height: 36px; margin: -18px 0 0 -18px; border-radius: 50%; border: 1.5px solid var(--accent);
+    transition: opacity .3s, scale .35s cubic-bezier(.2,.8,.2,1), background-color .3s, border-color .3s; }
+  .cur-ring.is-link { scale: 1.5; background: var(--accent-soft); }
+  .cur-dot.is-link { scale: 0; }
+  .cur-ring.is-down { scale: .7; }
+  .cur-ring.is-text { scale: .35 1.1; border-radius: 4px; }
+  .has-cursor, .has-cursor a, .has-cursor button, .has-cursor [role="button"], .has-cursor label, .has-cursor summary, .has-cursor select { cursor: none; }
+  .has-cursor input, .has-cursor textarea { cursor: text; }
+}
+@media (prefers-reduced-motion: reduce) { .cur-ring { transition: opacity .2s; } }

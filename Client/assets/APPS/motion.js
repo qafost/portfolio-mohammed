@@ -218,4 +218,36 @@
       document.addEventListener('pointerleave', () => glow.classList.remove('on'));
     }
   }
+
+  // ---- Desktop: custom cursor (dot + trailing ring). Fine pointers only, never on touch. ----
+  if (fine) {
+    const dot = document.createElement('div'); dot.className = 'cur-dot'; dot.setAttribute('aria-hidden', 'true');
+    const ring = document.createElement('div'); ring.className = 'cur-ring'; ring.setAttribute('aria-hidden', 'true');
+    document.body.append(ring, dot);
+    let mx = 0, my = 0, rx = 0, ry = 0, going = false, seen = false;
+    const follow = lite ? 1 : 0.18;
+    const tick = () => {
+      rx = lerp(rx, mx, follow); ry = lerp(ry, my, follow);
+      ring.style.transform = `translate3d(${rx}px,${ry}px,0)`;
+      if (Math.abs(rx - mx) + Math.abs(ry - my) > 0.3) requestAnimationFrame(tick); else going = false;
+    };
+    const LINK = 'a, button, [role="button"], summary, label, select, .chat-fab';
+    const TEXT = 'input, textarea';
+    addEventListener('pointermove', (e) => {
+      if (e.pointerType && e.pointerType !== 'mouse') return;
+      mx = e.clientX; my = e.clientY;
+      dot.style.transform = `translate3d(${mx}px,${my}px,0)`;
+      if (!seen) { seen = true; rx = mx; ry = my; root.classList.add('has-cursor'); }
+      const t = e.target instanceof Element ? e.target : null;
+      const onText = !!(t && t.closest(TEXT));
+      const onLink = !onText && !!(t && t.closest(LINK));
+      ring.classList.toggle('is-link', onLink); dot.classList.toggle('is-link', onLink);
+      ring.classList.toggle('is-text', onText);
+      dot.style.opacity = onText ? 0 : '';
+      if (!going) { going = true; requestAnimationFrame(tick); }
+    }, { passive: true });
+    addEventListener('pointerdown', () => ring.classList.add('is-down'));
+    addEventListener('pointerup', () => ring.classList.remove('is-down'));
+    document.addEventListener('pointerleave', () => root.classList.remove('has-cursor') || (seen = false));
+  }
 })();
