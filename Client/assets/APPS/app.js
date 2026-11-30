@@ -1,7 +1,7 @@
 (() => {
   'use strict';
 
-  const CONTACT_EMAIL = 'your@email.com'; // Replace with your real email address.
+  const CONTACT_EMAIL = 'qafost@gmail.com';
   const root = document.documentElement;
   const header = document.querySelector('.site-header');
   const menuButton = document.querySelector('#menu');
@@ -10,10 +10,11 @@
   const backToTop = document.querySelector('#back-to-top');
   const themeButton = document.querySelector('#theme-toggle');
   const year = document.querySelector('#year');
+  const progress = document.querySelector('.scroll-progress');
 
   if (year) year.textContent = new Date().getFullYear();
 
-  document.querySelectorAll('a[href="mailto:your@email.com"]').forEach((link) => {
+  document.querySelectorAll('a[href="mailto:qafost@gmail.com"]').forEach((link) => {
     link.href = `mailto:${CONTACT_EMAIL}`;
     if (link.classList.contains('contact-email')) link.firstChild.textContent = CONTACT_EMAIL;
   });
@@ -26,11 +27,9 @@
       const lightModeIsActive = nextTheme === 'light';
       themeButton.setAttribute('aria-label', lightModeIsActive ? 'تفعيل الوضع الليلي' : 'تفعيل الوضع النهاري');
       themeButton.title = lightModeIsActive ? 'تفعيل الوضع الليلي' : 'تفعيل الوضع النهاري';
-      const icon = themeButton.querySelector('.theme-toggle-icon');
-      if (icon) icon.textContent = lightModeIsActive ? '☾' : '☀';
     }
     const themeColor = document.querySelector('meta[name="theme-color"]');
-    if (themeColor) themeColor.content = nextTheme === 'light' ? '#f6f6fb' : '#07080f';
+    if (themeColor) themeColor.content = nextTheme === 'light' ? '#f4f1ea' : '#121311';
     if (save) {
       try { localStorage.setItem('portfolio-theme', nextTheme); } catch (_) { /* Storage may be unavailable. */ }
     }
@@ -38,7 +37,7 @@
 
   let savedTheme = null;
   try { savedTheme = localStorage.getItem('portfolio-theme'); } catch (_) { /* Use the default theme. */ }
-  setTheme(savedTheme === 'light' ? 'light' : 'dark', false);
+  setTheme(savedTheme === 'dark' ? 'dark' : 'light', false);
   themeButton?.addEventListener('click', () => {
     setTheme(root.dataset.theme === 'dark' ? 'light' : 'dark');
   });
@@ -72,6 +71,10 @@
     const scrolled = window.scrollY > 24;
     header?.classList.toggle('is-scrolled', scrolled);
     backToTop?.classList.toggle('visible', window.scrollY > 520);
+    if (progress) {
+      const max = document.documentElement.scrollHeight - window.innerHeight;
+      progress.style.transform = `scaleX(${max > 0 ? Math.min(window.scrollY / max, 1) : 0})`;
+    }
   };
   window.addEventListener('scroll', updateScrollUI, { passive: true });
   updateScrollUI();
@@ -102,9 +105,10 @@
         observer.unobserve(entry.target);
       });
     }, { threshold: 0.12 });
-    document.querySelectorAll('.section-block .section-heading, .about-content, .about-stats, .skill-card, .project-card, .project-coming, .contact-panel').forEach((element, index) => {
+    document.querySelectorAll('.section-block .section-heading, .about-content > *, .about-stats .stat, .skill-card, .project-filters, .project-card, .project-coming, .contact-copy > *, .contact-form, .site-footer').forEach((element) => {
       element.classList.add('reveal');
-      if (element.matches('.skill-card')) element.style.transitionDelay = `${(index % 6) * 45}ms`;
+      const siblings = [...element.parentElement.children].filter((child) => child.classList.contains('reveal') || child === element);
+      element.style.transitionDelay = `${Math.min(siblings.indexOf(element), 6) * 80}ms`;
       revealObserver.observe(element);
     });
   }
