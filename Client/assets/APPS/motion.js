@@ -59,6 +59,9 @@
   });
   rv('.photo-text > *', { y: '50px' }, 0.15);
   rv('.eyebrow', { x: '40px', y: '0px' });
+  // Project cards: simple fade and slide up when they enter.
+  const cardObs = io((e, o) => { if (e.isIntersecting) { e.target.classList.add('in'); o.unobserve(e.target); } }, { rootMargin: '0px 0px -6% 0px', threshold: 0.08 });
+  qa('.project-card').forEach((c) => { c.classList.add('pc-rv'); cardObs.observe(c); });
   rv('.contact-panel', { y: '40px' });
   rv('.contact-email', { y: '20px' });
   const groupObs = io((e, o) => { if (e.isIntersecting) { e.target.classList.add('in'); o.unobserve(e.target); } }, { rootMargin: '0px 0px -15% 0px' });
@@ -97,20 +100,6 @@
   const bandAnims = [];
   const photoBands = qa('.photo-band').map((b) => ({ b, img: q('.photo-img', b) }));
   const aboutStats = q('.about-stats'), footer = q('.site-footer');
-  const cards = () => qa('.project-card').filter((c) => !c.hidden);
-  const reel = q('.reel'), track = q('.reel-track');
-  let reelDist = 0, reelBar = null, reelPin = null;
-  if (reel && track) {
-    reel.classList.add('is-pinned');
-    reelPin = q('.reel-pin', reel);
-    reelBar = document.createElement('div'); reelBar.className = 'reel-bar'; reelBar.innerHTML = '<i></i>'; reelPin.append(reelBar);
-  }
-  const measureReel = () => {
-    if (!reel || !track) return;
-    reelDist = Math.max(0, track.scrollWidth - innerWidth + 20);
-    reel.style.height = (reelDist + Math.max(reelPin.offsetHeight, innerHeight)) + 'px';
-  };
-
   const cache = new Map();
   const put = (el, key, val, fn) => { if (!el) return; const k = el; const m = cache.get(k) || {}; if (m[key] === val) return; m[key] = val; cache.set(k, m); fn(el, val); };
   const setStyle = (el, prop, val) => put(el, prop, val, (e, v) => { e.style[prop] = v; });
@@ -181,42 +170,6 @@
     if (aboutStats) { const r = aboutStats.getBoundingClientRect(); setStyle(aboutStats, 'translate', `0 ${r2(-8 * clamp((vh - r.top) / (vh + r.height)))}%`); }
     if (footer) { const r = footer.getBoundingClientRect(); setStyle(footer, 'translate', `0 ${r2(12 * (1 - clamp((vh - r.top) / Math.max(1, r.height))))}%`); }
 
-    // Project cards: slide in, then sink and dim as the next card slides over.
-    const list = cards();
-    list.forEach((card, i) => {
-      const inner = q('.pc-inner', card), shade = q('.pc-shade', card);
-      const a = q('.pv-a', card), b = q('.pv-b', card), ph = q('.pv-phone', card);
-      const r = card.getBoundingClientRect();
-      const e = clamp((vh * 0.92 - r.top) / (vh * 0.62));
-      setStyle(a, 'transform', `scale(${r2(lerp(1.2, 1, e))})`);
-      setStyle(ph, 'transform', `translateY(${r2(lerp(28, 0, e))}%) rotate(${r2(lerp(6, 0, e))}deg)`);
-      let l = 0;
-      const next = list[i + 1];
-      if (next) {
-        const stuck = parseFloat(getComputedStyle(card).top) || 90;
-        l = clamp((vh * 0.88 - next.getBoundingClientRect().top) / Math.max(1, vh * 0.88 - (stuck + 14)));
-      }
-      setStyle(inner, 'transform', `translateY(${r2(lerp(70, 0, e))}px) scale(${r2(lerp(1, 0.93, l))})`);
-      setStyle(inner, 'opacity', r2(lerp(0.2, 1, e)));
-      setStyle(shade, 'opacity', r2(l * 0.5));
-      if (b) setStyle(b, 'clipPath', `inset(0 0 ${r2(100 * (1 - l))}% 0)`);
-    });
-
-    // Reel: sticky section, track slides sideways as you scroll.
-    if (reel && track) {
-      const r = reel.getBoundingClientRect();
-      const p = reelDist ? clamp(-r.top / reelDist) : 0;
-      setStyle(track, 'transform', `translate3d(${r2(-p * reelDist)}px,0,0)`);
-      setStyle(q('i', reelBar), 'transform', `scaleX(${r2(p)})`);
-      qa('.reel-item', track).forEach((it, i) => {
-        const ir = it.getBoundingClientRect();
-        const t = clamp((vw * 0.98 - ir.left) / (vw * 0.68));
-        setStyle(q('img', it), 'transform', `scale(${r2(lerp(1.4, 1, t))})`);
-        setStyle(it, 'opacity', r2(lerp(0.25, 1, t)));
-        setStyle(it, 'translate', `0 ${r2(lerp(i % 2 ? 10 : -4, 0, t))}%`);
-      });
-    }
-
     // Pointer parallax on the hero stage (desktop only), smoothed.
     if (fine) {
       px.x = lerp(px.x, px.tx, 0.08);
@@ -235,11 +188,10 @@
   };
 
   addEventListener('scroll', request, { passive: true });
-  addEventListener('resize', () => { measureReel(); request(); });
-  addEventListener('load', () => { measureReel(); grabAnims(); request(); });
-  qa('img[loading="lazy"]').forEach((im) => { if (!im.complete) im.addEventListener('load', () => { measureReel(); request(); }, { once: true }); });
-  qa('.filter-button').forEach((btn) => btn.addEventListener('click', () => setTimeout(request, 30)));
-  measureReel(); grabAnims(); request();
+  addEventListener('resize', request);
+  addEventListener('load', () => { grabAnims(); request(); });
+  qa('img[loading="lazy"]').forEach((im) => { if (!im.complete) im.addEventListener('load', () => { request(); }, { once: true }); });
+  grabAnims(); request();
 
   if (fine && stage) {
     stage.addEventListener('pointermove', (e) => { const r = stage.getBoundingClientRect(); px.tx = (e.clientX - r.left) / r.width - 0.5; request(); });
