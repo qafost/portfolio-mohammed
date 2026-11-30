@@ -63,6 +63,7 @@ async function isOwner(request, env, db, ipKey) {
   if (await count(db, 'authfail', ipKey, now - 15 * 60 * 1000) >= 10) return 'locked';
   const m = /^Bearer (.+)$/.exec(request.headers.get('Authorization') || '');
   const secret = String(env.ADMIN_TOKEN || '');
+  if (secret.length < 16) return 'unconfigured';
   if (secret.length >= 16 && m && await safeEqual(m[1], secret)) return 'ok';
   await hit(db, 'authfail', ipKey, now);
   return 'no';
@@ -137,6 +138,7 @@ export default {
       if (!cors.ok && request.headers.get('Origin')) return json({ error: 'forbidden' }, 403, cors.headers);
       const auth = await isOwner(request, env, db, ipKey);
       if (auth === 'locked') return json({ error: 'too many attempts' }, 429, cors.headers);
+      if (auth === 'unconfigured') return json({ error: 'admin token not configured' }, 503, cors.headers);
       if (auth !== 'ok') return json({ error: 'unauthorized' }, 401, cors.headers);
 
       if (url.pathname === '/api/ping') return json({ ok: true }, 200, cors.headers);

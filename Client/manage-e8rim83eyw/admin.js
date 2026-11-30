@@ -321,7 +321,7 @@ function viewInbox() {
       btn.disabled = true; toast(m, 'جاري التحقق...', true);
       try { await ib('/api/messages', {}, v); S.ib = v; lastTouch = Date.now(); persist(); await loadInbox(true); render(); }
       catch (e) {
-        toast(m, e.status === 401 ? 'الرمز غير صحيح. لازم يكون نفس ADMIN_TOKEN المحفوظ كـ Secret على الـ Worker في Cloudflare.' : e.status === 429 ? 'محاولات كتير غلط. استنى ربع ساعة وجرّب تاني.' : e.status === 404 ? 'الـ Worker ده مش بيرد على /api/messages. راجع رابط الـ Worker.' : e.status ? `الـ Worker رجّع خطأ (${e.status}).` : 'تعذّر الاتصال بالـ Worker. راجع الإنترنت ورابط الـ Worker.');
+        toast(m, e.status === 401 ? 'الرمز غير صحيح. لازم يكون نفس ADMIN_TOKEN المحفوظ كـ Secret على الـ Worker في Cloudflare.' : e.status === 429 ? 'محاولات كتير غلط. استنى ربع ساعة وجرّب تاني.' : e.status === 503 ? 'الـ Worker مفيهوش ADMIN_TOKEN كـ Secret (أو أقل من 16 حرف). ضيفه من Settings > Variables and Secrets (نوع Secret، مش Build variable) وبعدين اعمل Deploy.' : e.status === 404 ? 'الـ Worker ده مش بيرد على /api/messages. راجع رابط الـ Worker.' : e.status ? `الـ Worker رجّع خطأ (${e.status}).` : 'تعذّر الاتصال بالـ Worker. راجع الإنترنت ورابط الـ Worker.');
         btn.disabled = false;
       }
     };
