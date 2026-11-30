@@ -274,7 +274,7 @@
     "title1": "أدواتي",
     "title2": "في العمل.",
     "side": "هذه الأدوات التي أعتمد عليها في بناء المواقع.",
-    "note": "وأتعلم المزيد باستمرار."
+    "note": "وأتعلم المزيد باستمرار. TEST"
   },
   "social": {
     "github": "https://github.com/qafost",
@@ -390,7 +390,7 @@
       "onAccent": "#0f1a14"
     }
   },
-  "version": 1,
+  "version": 2,
   "chat": {
     "enabled": true,
     "title": "تحدث معي",
