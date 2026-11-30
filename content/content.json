@@ -291,11 +291,11 @@
   },
   "images": {
     "logo": "assets/IMAGES/٢٠٢٥٠٩٠٢_١٤٥٧٥٧.jpg",
-    "portrait": "assets/IMAGES/personal.png",
+    "portrait": "assets/IMAGES/u-mx3srdo4-y0j.webp",
     "portraitAlt": "صورة محمد خالد",
     "logoAlt": "شعار محمد خالد",
-    "portraitW": 1489,
-    "portraitH": 1404
+    "portraitW": 1600,
+    "portraitH": 2400
   },
   "brand": {
     "homeAria": "محمد خالد، الصفحة الرئيسية",
@@ -390,7 +390,7 @@
       "onAccent": "#0f1a14"
     }
   },
-  "version": 12,
+  "version": 13,
   "chat": {
     "enabled": true,
     "title": "تحدث معي",
