@@ -30,7 +30,7 @@
       if (icon) icon.textContent = lightModeIsActive ? '☾' : '☀';
     }
     const themeColor = document.querySelector('meta[name="theme-color"]');
-    if (themeColor) themeColor.content = nextTheme === 'light' ? '#f5f7f2' : '#0b0d0d';
+    if (themeColor) themeColor.content = nextTheme === 'light' ? '#f6f6fb' : '#07080f';
     if (save) {
       try { localStorage.setItem('portfolio-theme', nextTheme); } catch (_) { /* Storage may be unavailable. */ }
     }
@@ -65,7 +65,7 @@
     if (event.key === 'Escape') closeMenu();
   });
   window.addEventListener('resize', () => {
-    if (window.innerWidth > 860) closeMenu();
+    if (window.innerWidth > 820) closeMenu();
   });
 
   const updateScrollUI = () => {
