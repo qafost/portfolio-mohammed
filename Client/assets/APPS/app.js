@@ -1,7 +1,7 @@
 (() => {
   'use strict';
 
-  const CONTACT_EMAIL = 'your@email.com'; // Replace with your real email address.
+  const CONTACT_EMAIL = 'qafost@gmail.com';
   const root = document.documentElement;
   const header = document.querySelector('.site-header');
   const menuButton = document.querySelector('#menu');
@@ -13,7 +13,7 @@
 
   if (year) year.textContent = new Date().getFullYear();
 
-  document.querySelectorAll('a[href="mailto:your@email.com"]').forEach((link) => {
+  document.querySelectorAll('a[href="mailto:qafost@gmail.com"]').forEach((link) => {
     link.href = `mailto:${CONTACT_EMAIL}`;
     if (link.classList.contains('contact-email')) link.firstChild.textContent = CONTACT_EMAIL;
   });
