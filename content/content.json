@@ -7,6 +7,33 @@
           "css",
           "js"
         ],
+        "name": "E-Commerce Jolt",
+        "type": "واجهة متجر إلكتروني",
+        "desc": "واجهة متجر إلكتروني بتصميم متجاوب وتنقّل واضح، تعرض المنتجات بشكل مرتب على مختلف الأجهزة.",
+        "tags": [
+          "HTML",
+          "CSS",
+          "JavaScript"
+        ],
+        "demo": "https://qafost.github.io/E-commerce-Jolt/",
+        "github": "https://github.com/qafost/E-commerce-Jolt",
+        "badge": "لقطة من الموقع المنشور",
+        "host": "qafost.github.io/E-commerce-Jolt",
+        "shots": [
+          "assets/MEDIA/p-jolt-1.webp",
+          "assets/MEDIA/p-jolt-2.webp"
+        ],
+        "phone": "",
+        "phoneW": 780,
+        "phoneH": 1520,
+        "visible": true
+      },
+      {
+        "tech": [
+          "html",
+          "css",
+          "js"
+        ],
         "name": "متجر ابن أيوب للهدايا",
         "type": "متجر هدايا وتحف",
         "desc": "متجر إلكتروني للهدايا والتحف الفنية، يشمل تسجيل الدخول عبر Supabase وسلة تسوق ولوحة تحكم وتصميمًا متجاوبًا.",
@@ -25,33 +52,6 @@
           "assets/MEDIA/p-ibn-2.webp"
         ],
         "phone": "assets/MEDIA/p-ibn-m.webp",
-        "phoneW": 780,
-        "phoneH": 1520,
-        "visible": true
-      },
-      {
-        "tech": [
-          "html",
-          "css",
-          "js"
-        ],
-        "name": "E-Commerce Jolt",
-        "type": "واجهة متجر إلكتروني",
-        "desc": "واجهة متجر إلكتروني بتصميم متجاوب وتنقّل واضح، تعرض المنتجات بشكل مرتب على مختلف الأجهزة.",
-        "tags": [
-          "HTML",
-          "CSS",
-          "JavaScript"
-        ],
-        "demo": "https://qafost.github.io/E-commerce-Jolt/",
-        "github": "https://github.com/qafost/E-commerce-Jolt",
-        "badge": "لقطة من الموقع المنشور",
-        "host": "qafost.github.io/E-commerce-Jolt",
-        "shots": [
-          "assets/MEDIA/p-jolt-1.webp",
-          "assets/MEDIA/p-jolt-2.webp"
-        ],
-        "phone": "",
         "phoneW": 780,
         "phoneH": 1520,
         "visible": true
@@ -364,7 +364,7 @@
     "phMessage": "اكتب رسالتك هنا...",
     "submit": "إرسال الرسالة",
     "hint": "سيفتح تطبيق البريد في جهازك لإرسال الرسالة.",
-    "whatsapp": "",
+    "whatsapp": "201122499841",
     "whatsappLabel": "تواصل عبر واتساب",
     "workerUrl": "https://portfolio-inbox.qavento-ltd.workers.dev",
     "okMsg": "وصلتني رسالتك، شكرًا. سأرد عليك قريبًا.",
@@ -372,7 +372,7 @@
     "hintWorker": "رسالتك تصلني مباشرة وسأرد عليك."
   },
   "theme": {
-    "font": "Alexandria",
+    "font": "IBM Plex Sans Arabic",
     "light": {
       "bg": "#f4f1ea",
       "bg2": "#ebe7dd",
@@ -390,7 +390,7 @@
       "onAccent": "#0f1a14"
     }
   },
-  "version": 13,
+  "version": 14,
   "chat": {
     "enabled": true,
     "title": "تحدث معي",
