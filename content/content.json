@@ -106,30 +106,6 @@
       },
       {
         "tech": [
-          "html",
-          "css",
-          "js"
-        ],
-        "name": "مكتب إسلام عكاشة",
-        "type": "موقع تعريفي",
-        "desc": "موقع تعريفي بسيط لمكتب جملة، يعرض حالة المكتب ومواعيده وروابط التواصل. ويتضمن الكود شاتًا صغيرًا للرد على استفسارات العملاء.",
-        "tags": [
-          "HTML",
-          "CSS",
-          "JavaScript"
-        ],
-        "demo": "",
-        "github": "https://github.com/qafost/eslam-okasha-maps",
-        "badge": "لقطة من تشغيل المشروع محليًا",
-        "host": "",
-        "shots": [],
-        "phone": "assets/MEDIA/p-maps-m.webp",
-        "phoneW": 780,
-        "phoneH": 1520,
-        "visible": true
-      },
-      {
-        "tech": [
           "ts"
         ],
         "name": "Sglha | سجّلها",
@@ -148,6 +124,30 @@
           "assets/MEDIA/p-sglha-1.webp"
         ],
         "phone": "",
+        "phoneW": 780,
+        "phoneH": 1520,
+        "visible": true
+      },
+      {
+        "tech": [
+          "html",
+          "css",
+          "js"
+        ],
+        "name": "مكتب إسلام عكاشة",
+        "type": "موقع تعريفي",
+        "desc": "موقع تعريفي بسيط لمكتب جملة، يعرض حالة المكتب ومواعيده وروابط التواصل. ويتضمن الكود شاتًا صغيرًا للرد على استفسارات العملاء.",
+        "tags": [
+          "HTML",
+          "CSS",
+          "JavaScript"
+        ],
+        "demo": "",
+        "github": "https://github.com/qafost/eslam-okasha-maps",
+        "badge": "لقطة من تشغيل المشروع محليًا",
+        "host": "",
+        "shots": [],
+        "phone": "assets/MEDIA/p-maps-m.webp",
         "phoneW": 780,
         "phoneH": 1520,
         "visible": true
@@ -366,13 +366,13 @@
     "hint": "سيفتح تطبيق البريد في جهازك لإرسال الرسالة.",
     "whatsapp": "",
     "whatsappLabel": "تواصل عبر واتساب",
-    "workerUrl": "",
+    "workerUrl": "https://portfolio-mohammed.qavento-ltd.workers.dev",
     "okMsg": "وصلتني رسالتك، شكرًا. سأرد عليك قريبًا.",
     "errMsg": "تعذّر الإرسال الآن. جرّب مرة أخرى أو راسلني على البريد.",
     "hintWorker": "رسالتك تصلني مباشرة وسأرد عليك."
   },
   "theme": {
-    "font": "Alexandria",
+    "font": "Cairo",
     "light": {
       "bg": "#f4f1ea",
       "bg2": "#ebe7dd",
@@ -390,7 +390,7 @@
       "onAccent": "#0f1a14"
     }
   },
-  "version": 5,
+  "version": 6,
   "chat": {
     "enabled": true,
     "title": "تحدث معي",
