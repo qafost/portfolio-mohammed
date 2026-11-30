@@ -5,6 +5,7 @@
   if (!window.gsap || !window.ScrollTrigger) return;
   const { gsap, ScrollTrigger } = window;
   gsap.registerPlugin(ScrollTrigger);
+  ScrollTrigger.config({ ignoreMobileResize: true });
   const lite = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   const fine = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
   const q = (s, c = document) => c.querySelector(s);
@@ -65,16 +66,19 @@
   });
   gsap.from('.shape', { scale: 0, opacity: 0, duration: 1, stagger: .12, ease: 'back.out(2)', delay: .8 });
 
-  // ---- Device mockups: 3D rise on scroll + continuous screen pans ----
-  const st = { trigger: '.show-stage', start: 'top 85%', end: 'bottom 40%', scrub: 1 };
-  gsap.fromTo('.browser', { rotationY: -22, rotationX: 10, y: 120, opacity: .2 }, { rotationY: 0, rotationX: 0, y: 0, opacity: 1, ease: 'none', scrollTrigger: st });
-  gsap.fromTo('.phone', { y: 220, rotationZ: 8, opacity: 0 }, { y: 0, rotationZ: 0, opacity: 1, ease: 'none', scrollTrigger: st });
-  gsap.fromTo('.clip', { y: 260, x: 60, opacity: 0 }, { y: 0, x: 0, opacity: 1, ease: 'none', scrollTrigger: st });
-  gsap.fromTo('.chip', { scale: 0, rotation: -30 }, { scale: 1, rotation: 0, ease: 'back.out(2)', stagger: .12, scrollTrigger: { trigger: '.show-stage', start: 'top 70%', toggleActions: 'play none none reverse' } });
-  qa('.chip').forEach((c, i) => gsap.to(c, { y: i % 2 ? 14 : -14, duration: 2.2 + i * .4, ease: 'sine.inOut', yoyo: true, repeat: -1 }));
-  gsap.fromTo('.browser .pan-img', { scale: 1.25, xPercent: -6, yPercent: -4 }, { scale: 1.05, xPercent: 6, yPercent: 4, duration: 7, ease: 'sine.inOut', yoyo: true, repeat: -1 });
-  gsap.fromTo('.phone .pan-img', { scale: 2.4, xPercent: 30 }, { scale: 2.4, xPercent: -30, duration: 6, ease: 'sine.inOut', yoyo: true, repeat: -1 });
-  gsap.to('.show-stage .device', { y: '-=18', duration: 3.4, ease: 'sine.inOut', yoyo: true, repeat: -1, stagger: .5, overwrite: false, delay: 1.5 });
+  // ---- Showcase: pinned stage, devices assemble while you scroll ----
+  const stage = q('.show-stage');
+  if (stage) {
+    const tl = gsap.timeline({ defaults: { ease: 'none' }, scrollTrigger: { trigger: stage, start: 'center 52%', end: '+=110%', pin: true, scrub: 1, anticipatePin: 1 } });
+    tl.fromTo('.browser', { rotationY: -24, rotationX: 12, y: 140, opacity: .15 }, { rotationY: 0, rotationX: 0, y: 0, opacity: 1, duration: 1 }, 0)
+      .fromTo('.browser .pan-img', { scale: 1.3, yPercent: -6 }, { scale: 1.02, yPercent: 0, duration: 2 }, 0)
+      .fromTo('.phone', { y: 240, rotationZ: 9, opacity: 0 }, { y: 0, rotationZ: 0, opacity: 1, duration: 1 }, .3)
+      .fromTo('.clip', { y: 280, x: 70, opacity: 0 }, { y: 0, x: 0, opacity: 1, duration: 1 }, .6)
+      .fromTo('.clip .pan-img', { scale: 1.4 }, { scale: 1.02, duration: 1.6 }, .6)
+      .fromTo('.chip', { scale: 0, rotation: -30 }, { scale: 1, rotation: 0, ease: 'back.out(2)', stagger: .15, duration: .6 }, 1)
+      .to({}, { duration: .6 });
+    qa('.chip').forEach((c, i) => gsap.to(c, { yPercent: i % 2 ? 25 : -25, duration: 2.2 + i * .4, ease: 'sine.inOut', yoyo: true, repeat: -1 }));
+  }
   gsap.from('.code-card', { y: 60, opacity: 0, duration: 1, ease: 'power3.out', scrollTrigger: { trigger: '.code-card', start: 'top 90%', once: true } });
 
   // ---- Big bands: opposite directions, skew and speed follow scroll velocity ----
@@ -93,11 +97,70 @@
     gsap.fromTo(q('.photo-img', b), { yPercent: -9, scale: 1.12 }, { yPercent: 9, scale: 1, ease: 'none', scrollTrigger: { trigger: b, start: 'top bottom', end: 'bottom top', scrub: true } });
     gsap.from(qa('.photo-text > *', b), { y: 50, opacity: 0, duration: 1.1, stagger: .15, ease: 'power3.out', scrollTrigger: { trigger: b, start: 'top 65%', once: true } });
   });
-  gsap.fromTo('.clip .pan-img', { scale: 1.6, xPercent: 12, yPercent: -8 }, { scale: 1.2, xPercent: -12, yPercent: 8, duration: 5.5, ease: 'sine.inOut', yoyo: true, repeat: -1 });
+
+
+  // ---- Projects: stacking cards. Each card sinks and dims as the next one slides over it ----
+  let stackTriggers = [];
+  const buildStack = () => {
+    stackTriggers.forEach((t) => t.kill()); stackTriggers = [];
+    const cards = qa('.project-card').filter((c) => !c.hidden);
+    cards.forEach((card, i) => {
+      const inner = q('.pc-inner', card); gsap.set([inner, q('.pc-shade', card)], { clearProps: 'transform,opacity' });
+      const a = q('.pv-a', card), b = q('.pv-b', card), ph = q('.pv-phone', card);
+      const enter = { trigger: card, start: 'top 92%', end: 'top 30%', scrub: .8 };
+      const add = (tw) => { if (tw.scrollTrigger) stackTriggers.push(tw.scrollTrigger); };
+      add(gsap.fromTo(inner, { y: 70, opacity: .2 }, { y: 0, opacity: 1, ease: 'none', scrollTrigger: enter }));
+      if (a) add(gsap.fromTo(a, { scale: 1.2 }, { scale: 1, ease: 'none', scrollTrigger: enter }));
+      if (ph) add(gsap.fromTo(ph, { yPercent: 28, rotation: 6 }, { yPercent: 0, rotation: 0, ease: 'none', scrollTrigger: enter }));
+      const next = cards[i + 1];
+      if (!next) return;
+      const stuck = () => parseFloat(getComputedStyle(card).top) || 90;
+      const leave = { trigger: next, start: 'top 88%', end: () => 'top ' + (stuck() + 14) + 'px', scrub: true, invalidateOnRefresh: true };
+      add(gsap.to(inner, { scale: .93, ease: 'none', scrollTrigger: leave }));
+      add(gsap.to(q('.pc-shade', card), { opacity: .5, ease: 'none', scrollTrigger: leave }));
+      if (b) { gsap.set(b, { clipPath: 'inset(0 0 100% 0)' }); add(gsap.to(b, { clipPath: 'inset(0 0 0% 0)', ease: 'none', scrollTrigger: leave })); }
+    });
+    ScrollTrigger.refresh();
+  };
+  buildStack();
+  qa('.filter-button').forEach((btn) => btn.addEventListener('click', () => setTimeout(buildStack, 30)));
+
+  // ---- Reel: pinned horizontal scroll of real screenshots ----
+  const reel = q('.reel'), track = q('.reel-track');
+  if (reel && track) {
+    reel.classList.add('is-pinned');
+    const bar = document.createElement('div'); bar.className = 'reel-bar'; bar.innerHTML = '<i></i>'; reel.querySelector('.reel-pin').append(bar);
+    const dist = () => Math.max(0, track.scrollWidth - window.innerWidth + 20);
+    const run = gsap.to(track, { x: () => -dist(), ease: 'none',
+      scrollTrigger: { trigger: reel, start: 'top top', end: () => '+=' + dist(), pin: true, scrub: .6, anticipatePin: 1, invalidateOnRefresh: true,
+        onUpdate: (self) => { gsap.set(q('i', bar), { scaleX: self.progress }); } } });
+    qa('.reel-item', track).forEach((it, i) => {
+      const st = { trigger: it, containerAnimation: run, start: 'left 98%', end: 'left 30%', scrub: true };
+      gsap.fromTo(q('img', it), { scale: 1.4 }, { scale: 1, ease: 'none', scrollTrigger: st });
+      gsap.fromTo(it, { opacity: .25, yPercent: i % 2 ? 10 : -4 }, { opacity: 1, yPercent: 0, ease: 'none', scrollTrigger: st });
+    });
+  }
+
+  // ---- Scroll-fill text: words light up as you read ----
+  qa('.about-lead, .about-copy, .photo-quote').forEach((el) => {
+    const walk = (node) => [...node.childNodes].forEach((n) => {
+      if (n.nodeType === 3) {
+        const frag = document.createDocumentFragment();
+        n.textContent.split(/(\s+)/).forEach((t) => { if (!t.trim()) { frag.append(t); return; } const w = document.createElement('span'); w.className = 'w'; w.textContent = t; frag.append(w); });
+        n.replaceWith(frag);
+      } else if (n.nodeType === 1) walk(n);
+    });
+    walk(el); el.classList.add('fill-words');
+    gsap.to(qa('.w', el), { opacity: 1, ease: 'none', stagger: .12, scrollTrigger: { trigger: el, start: 'top 88%', end: 'bottom 52%', scrub: true } });
+  });
+
+  // ---- Photo bands open up from a rounded card to full width ----
+  qa('.photo-band').forEach((band) => {
+    gsap.fromTo(band, { clipPath: 'inset(14% 7% round 30px)' }, { clipPath: 'inset(0% 0% round 0px)', ease: 'none', scrollTrigger: { trigger: band, start: 'top 98%', end: 'top 30%', scrub: true } });
+  });
 
   // ---- Skills: icon pop + line grow; section numbers; contact ----
   gsap.from('.skill-icon', { scale: 0, rotation: -90, duration: .8, ease: 'back.out(2)', stagger: .1, scrollTrigger: { trigger: '.skills-grid', start: 'top 80%', once: true } });
-  ScrollTrigger.batch('.project-card', { start: 'top 90%', once: true, onEnter: (b) => gsap.fromTo(b, { clipPath: 'inset(0 0 100% 0)' }, { clipPath: 'inset(0 0 0% 0)', duration: 1.1, ease: 'power4.out', stagger: .12, clearProps: 'clipPath' }) });
   gsap.from('.contact-panel', { scale: .94, borderRadius: 80, duration: 1.2, ease: 'power3.out', scrollTrigger: { trigger: '.contact-panel', start: 'top 90%', once: true } });
   gsap.from('.contact-email', { backgroundSize: '0% 100%', opacity: 0, y: 20, duration: 1, scrollTrigger: { trigger: '.contact-email', start: 'top 92%', once: true } });
   qa('.eyebrow').forEach((e) => gsap.from(e, { x: 40, opacity: 0, duration: .8, ease: 'power3.out', scrollTrigger: { trigger: e, start: 'top 92%', once: true } }));
