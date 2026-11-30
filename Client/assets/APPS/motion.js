@@ -91,7 +91,7 @@
   });
 
   // ---- Scrubbed effects: one rAF loop, reads first then writes ----
-  const stage = q('.hero-stage'), portrait = q('.stage-portrait'), stageWord = q('.stage-word');
+  const stage = q('.hero-stage');
   const caption = q('.stage-caption');
   const stageVars = [['.stage-grid', '--py', 70, 'px'], ['.stage-orb-a', '--py', -90, 'px'], ['.stage-orb-b', '--py', 80, 'px'], ['.stage-word', '--px', -9, '%']].map(([s, v, a, u]) => [q(s), v, a, u]);
   const ringA = q('.stage-ring-a'), ringB = q('.stage-ring-b');
@@ -124,7 +124,6 @@
       const open = clamp((vh * 0.95 - r.top) / (vh * 0.6));
       setStyle(stage, 'clipPath', `inset(${r2(10 * (1 - open))}% ${r2(5 * (1 - open))}% ${r2(10 * (1 - open))}% ${r2(5 * (1 - open))}% round ${r2(32 * (1 - open))}px)`);
       const p = clamp((vh - r.top) / (vh + r.height));
-      setStyle(portrait, 'translate', `0 ${r2(7 * p)}%`);
       stageVars.forEach(([el, v, a, u]) => setVar(el, v, r2(a * p) + u));
       setStyle(ringA, 'scale', r2(lerp(1, 1.25, p)));
       setStyle(ringB, 'scale', r2(lerp(1, 0.9, p)));

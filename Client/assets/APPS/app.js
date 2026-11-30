@@ -4,9 +4,8 @@
   const CONTACT_EMAIL = 'qafost@gmail.com';
   const root = document.documentElement;
   const header = document.querySelector('.site-header');
-  const menuButton = document.querySelector('#menu');
-  const navigation = document.querySelector('#primary-nav');
   const navLinks = [...document.querySelectorAll('.nav-link')];
+  const tabLinks = [...document.querySelectorAll('.tab-link')];
   const backToTop = document.querySelector('#back-to-top');
   const themeButton = document.querySelector('#theme-toggle');
   const year = document.querySelector('#year');
@@ -28,8 +27,8 @@
       themeButton.setAttribute('aria-label', lightModeIsActive ? 'تفعيل الوضع الليلي' : 'تفعيل الوضع النهاري');
       themeButton.title = lightModeIsActive ? 'تفعيل الوضع الليلي' : 'تفعيل الوضع النهاري';
     }
-    const themeColor = document.querySelector('meta[name="theme-color"]');
-    if (themeColor) themeColor.content = nextTheme === 'light' ? '#f4f1ea' : '#121311';
+    const themeColor = nextTheme === 'light' ? '#f4f1ea' : '#121311';
+    document.querySelectorAll('meta[name="theme-color"]').forEach((meta) => { meta.content = themeColor; });
     if (save) {
       try { localStorage.setItem('portfolio-theme', nextTheme); } catch (_) { /* Storage may be unavailable. */ }
     }
@@ -40,31 +39,6 @@
   setTheme(savedTheme === 'dark' ? 'dark' : 'light', false);
   themeButton?.addEventListener('click', () => {
     setTheme(root.dataset.theme === 'dark' ? 'light' : 'dark');
-  });
-
-  const closeMenu = () => {
-    if (!menuButton || !navigation) return;
-    menuButton.setAttribute('aria-expanded', 'false');
-    menuButton.setAttribute('aria-label', 'فتح القائمة');
-    navigation.classList.remove('is-open');
-  };
-
-  menuButton?.addEventListener('click', () => {
-    const isOpen = menuButton.getAttribute('aria-expanded') === 'true';
-    menuButton.setAttribute('aria-expanded', String(!isOpen));
-    menuButton.setAttribute('aria-label', isOpen ? 'فتح القائمة' : 'إغلاق القائمة');
-    navigation?.classList.toggle('is-open', !isOpen);
-  });
-
-  navLinks.forEach((link) => link.addEventListener('click', closeMenu));
-  document.addEventListener('click', (event) => {
-    if (navigation?.classList.contains('is-open') && !event.target.closest('.site-header')) closeMenu();
-  });
-  document.addEventListener('keydown', (event) => {
-    if (event.key === 'Escape') closeMenu();
-  });
-  window.addEventListener('resize', () => {
-    if (window.innerWidth > 820) closeMenu();
   });
 
   const updateScrollUI = () => {
@@ -88,8 +62,9 @@
     const sectionObserver = new IntersectionObserver((entries) => {
       entries.forEach((entry) => {
         if (!entry.isIntersecting) return;
-        navLinks.forEach((link) => {
-          const active = link.getAttribute('href') === `#${entry.target.id}`;
+        const activeHref = `#${entry.target.id}`;
+        [...navLinks, ...tabLinks].forEach((link) => {
+          const active = link.getAttribute('href') === activeHref;
           link.classList.toggle('active', active);
           if (active) link.setAttribute('aria-current', 'location');
           else link.removeAttribute('aria-current');

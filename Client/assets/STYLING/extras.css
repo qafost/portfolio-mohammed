@@ -57,13 +57,22 @@ svg.shape { width: 46px; height: 46px; fill: none; stroke: currentColor; stroke-
 .photo-band-leaf .photo-quote { margin-inline: auto; text-align: center; }
 .project-links { display: flex; gap: 20px; flex-wrap: wrap; }
 .project-link-quiet { color: var(--muted); }
-.credits { font-size: 11.5px; color: var(--subtle); } .credits a { text-decoration: underline; text-underline-offset: 3px; }
 .tag-list { display: flex; flex-wrap: wrap; gap: 8px; }
 img { height: auto; } .photo-img, .project-visual img { height: 100%; }
 
 /* ===== Project cards: a plain list, one under another ===== */
 .projects-grid { gap: 36px; align-items: start; }
-.project-card { display: block; }
+.project-card { display: block; min-width: 0; }
+/* Long screenshot URLs must never push a card wider than the screen. */
+.project-card .pc-inner > *,
+.project-card .project-visual,
+.project-card .pv-browser,
+.project-card .pv-screen,
+.project-card .project-body,
+.project-card .project-info,
+.project-card .project-info > div,
+.project-card .device-bar,
+.project-card .device-bar span { min-width: 0; }
 .project-card .pc-inner { position: relative; display: grid; grid-template-columns: 2.25fr 1fr; gap: 28px 32px; align-items: center; padding: 22px; background: var(--bg-2); border: 1px solid var(--line); border-radius: 22px; box-shadow: 0 30px 60px -36px rgba(10, 30, 20, .45); overflow: hidden; transition: transform .35s var(--ease), box-shadow .35s var(--ease); }
 .project-card:hover .pc-inner { transform: translateY(-4px); box-shadow: 0 36px 64px -34px rgba(10, 30, 20, .5); }
 .pv-b { clip-path: inset(0 0 100% 0); transition: clip-path .7s var(--ease); }
@@ -74,17 +83,17 @@ img { height: auto; } .photo-img, .project-visual img { height: 100%; }
 .project-visual.pv { position: relative; aspect-ratio: auto; overflow: visible; background: none; border-radius: 0; margin-bottom: 0; }
 .project-card:hover .project-visual img { transform: none; }
 .pv-browser { position: relative; border: 1px solid var(--line); border-radius: 12px; overflow: hidden; background: var(--bg); box-shadow: 0 22px 46px -26px rgba(10, 30, 20, .5); }
-.pv-browser .device-bar { padding: 8px 12px; }
+.pv-browser .device-bar { padding: 8px 12px; direction: ltr; }
 .pv-browser .device-bar span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .pv-screen { position: relative; aspect-ratio: 1920 / 1020; overflow: hidden; background: #d9d6cc; }
 .pv-screen img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: top center; display: block; }
-.pv-phone { position: absolute; inset-inline-end: -10px; bottom: -22px; width: 23%; padding: 5px; border-radius: 20px; background: #0f1d17; box-shadow: 0 24px 40px -18px rgba(0, 0, 0, .55); z-index: 3; }
+.pv-phone { position: absolute; inset-inline-end: 12px; bottom: 12px; width: 23%; padding: 5px; border-radius: 20px; background: #0f1d17; box-shadow: 0 24px 40px -18px rgba(0, 0, 0, .55); z-index: 3; }
 .pv-phone img { display: block; width: 100%; height: auto !important; border-radius: 15px; }
 .pv-phone .phone-notch { top: 9px; height: 5px; }
 .pv-phone-only { aspect-ratio: 1920 / 1100 !important; display: grid; place-items: center; background: linear-gradient(135deg, color-mix(in srgb, var(--accent) 80%, #000), #0f1d17) !important; border-radius: 12px !important; overflow: hidden !important; }
 .pv-phone-only .pv-phone { position: relative; inset: auto; width: min(30%, 190px); bottom: auto; margin-top: 8%; }
 .pv-badge { position: absolute; z-index: 4; inset-inline-start: 12px; bottom: -14px; padding: 3px 12px; border-radius: 999px; background: var(--accent); color: var(--on-accent); font: 400 11.5px/1.9 var(--font-ar); }
-.pv-single .pv-phone { bottom: -22px; }
+.pv-single .pv-phone { bottom: 12px; }
 .project-card .project-visual-label { display: none; }
 .project-card .project-open { z-index: 4; top: 14px; inset-inline-start: 14px; }
 .project-card .project-body { grid-template-columns: 1fr; gap: 14px; align-content: center; }
@@ -99,7 +108,7 @@ img { height: auto; } .photo-img, .project-visual img { height: 100%; }
   .project-card .pc-inner { grid-template-columns: 1fr; gap: 26px; padding: 14px 14px 18px; border-radius: 18px; }
   .project-card .project-info h3 { font-size: 24px; }
   .project-card .project-description { font-size: 15px; line-height: 1.8; }
-  .pv-phone { width: 25%; inset-inline-end: -4px; bottom: -18px; }
+  .pv-phone { width: 25%; inset-inline-end: 10px; bottom: 10px; }
   .pv-phone-only .pv-phone { width: min(36%, 150px); }
 }
 @media (max-height: 700px) and (min-width: 901px) { .project-card .pc-inner { padding: 14px; } .project-card .project-description { font-size: 14px; } }
