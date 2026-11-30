@@ -4,6 +4,7 @@
   "main": "src/index.js",
   "compatibility_date": "2026-11-01",
   "workers_dev": true,
+  "keep_vars": true,
   "observability": { "enabled": true },
   "vars": {
     // Only these sites may post messages / read the inbox from a browser.
