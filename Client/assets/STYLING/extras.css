@@ -110,6 +110,9 @@ img { height: auto; } .photo-img, .project-visual img { height: 100%; }
   .project-card .project-description { font-size: 15px; line-height: 1.8; }
   .pv-phone { width: 25%; inset-inline-end: 10px; bottom: 10px; }
   .pv-phone-only .pv-phone { width: min(36%, 150px); }
+  /* The mock URL should read in full on a phone instead of running to the edge. */
+  .pv-browser .device-bar { padding: 7px 10px; }
+  .pv-browser .device-bar span { display: block; font-size: 10.5px; letter-spacing: 0; }
 }
 @media (max-height: 700px) and (min-width: 901px) { .project-card .pc-inner { padding: 14px; } .project-card .project-description { font-size: 14px; } }
 .project-coming { margin-top: 4vh; }
