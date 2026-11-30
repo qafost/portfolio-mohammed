@@ -366,7 +366,7 @@
     "hint": "سيفتح تطبيق البريد في جهازك لإرسال الرسالة.",
     "whatsapp": "",
     "whatsappLabel": "تواصل عبر واتساب",
-    "workerUrl": "",
+    "workerUrl": "https://portfolio-mohammed.qavento-ltd.workers.dev",
     "okMsg": "وصلتني رسالتك، شكرًا. سأرد عليك قريبًا.",
     "errMsg": "تعذّر الإرسال الآن. جرّب مرة أخرى أو راسلني على البريد.",
     "hintWorker": "رسالتك تصلني مباشرة وسأرد عليك."
@@ -390,7 +390,7 @@
       "onAccent": "#0f1a14"
     }
   },
-  "version": 10,
+  "version": 11,
   "chat": {
     "enabled": true,
     "title": "تحدث معي",
