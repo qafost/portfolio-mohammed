@@ -91,7 +91,7 @@ const SCHEMA = [
 ];
 
 // ---------------- helpers UI ----------------
-function toast(node, text, ok) { node.textContent = text; node.classList.toggle('ok', !!ok); }
+function toast(node, text, ok) { node.textContent = text; node.classList.toggle('ok', !!ok); if (node.id === 'pub-msg') { lastPub = lastPub || {}; lastPub.msg = text; lastPub.ok = !!ok; } }
 function field(label, value, onInput, type = 'text') {
   const id = 'f' + Math.random().toString(36).slice(2, 8);
   if (type === 'bool') {
@@ -372,6 +372,7 @@ function viewPublish() {
   else card.append(el('ul', { class: 'changes' }, list.map((x) => el('li', { text: x }))));
   const steps = el('ul', { class: 'steps', id: 'steps' });
   const out = el('p', { class: 'msg', id: 'pub-msg' });
+  if (lastPub) { if (lastPub.steps) setSteps(steps, lastPub.steps); if (lastPub.msg) toast(out, lastPub.msg, lastPub.ok); }
   const btn = el('button', { class: 'btn primary', type: 'button', disabled: !list.length }, 'نشر الآن');
   const discard = el('button', { class: 'btn danger', type: 'button', disabled: !list.length, onclick: () => { if (confirm('تجاهل كل التعديلات اللي لسه ما اتنشرتش؟')) { content = JSON.parse(original); files.clear(); render(); refreshBar(); } } }, 'تجاهل التعديلات');
   btn.addEventListener('click', () => publish(btn, steps, out, discard));
@@ -379,10 +380,11 @@ function viewPublish() {
   root.append(card, el('div', { class: 'card', style: 'max-width:none' }, el('h3', { text: 'ملاحظات' }), el('p', { class: 'muted', text: 'النشر يحفظ التعديلات في GitHub ثم يبني الموقع تلقائيًا (دقيقة تقريبًا). التعديلات القديمة محفوظة في سجل الريبو ويمكن الرجوع لها.' })));
   return root;
 }
-const setSteps = (ul, items) => { ul.replaceChildren(...items.map(([t, s]) => el('li', { class: s, text: t }))); };
+let lastPub = null;
+const setSteps = (ul, items) => { lastPub = lastPub || {}; lastPub.steps = items.map((x) => [x[0], x[1]]); if (!ul.isConnected) return; ul.replaceChildren(...items.map(([t, s]) => el('li', { class: s, text: t }))); };
 async function blobB64(blob) { return b64(new Uint8Array(await blob.arrayBuffer())); }
 async function publish(btn, stepsUl, out, discardBtn) {
-  btn.disabled = true; discardBtn.disabled = true; toast(out, '');
+  lastPub = {}; btn.disabled = true; discardBtn.disabled = true; toast(out, '');
   const st = [['يرفع الملفات إلى GitHub', 'now'], ['ينتظر بناء الموقع ونشره', ''], ['الموقع محدّث', '']];
   setSteps(stepsUl, st);
   try {
