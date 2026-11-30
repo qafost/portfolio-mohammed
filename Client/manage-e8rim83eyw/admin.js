@@ -22,6 +22,8 @@ const el = (tag, props = {}, ...kids) => {
 // Kept only in sessionStorage (this tab), with a sliding 10-minute idle timeout. Never in the repo, never logged.
 const S = { gh: '', ib: '' };
 const SKEY = 'adm.sess'; const IDLE_MS = 10 * 60 * 1000;
+const b64 = (u8) => { let s = ''; u8.forEach((b) => { s += String.fromCharCode(b); }); return btoa(s); };
+const unb64 = (s) => Uint8Array.from(atob(s), (c) => c.charCodeAt(0));
 let lastTouch = Date.now();
 function persist() {
   try {
