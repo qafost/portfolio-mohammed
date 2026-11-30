@@ -38,8 +38,19 @@
   <link rel="stylesheet" href="assets/STYLING/main.css">
   <link rel="stylesheet" href="assets/STYLING/responsive.css">
 
+  <!-- Motion: GSAP + ScrollTrigger are vendored locally (no CDN). -->
+  <script>
+    if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      document.documentElement.classList.add('gsap-pending');
+      setTimeout(function () { document.documentElement.classList.remove('gsap-pending'); }, 3000);
+    }
+  </script>
+
   <!-- JavaScript -->
+  <script src="assets/APPS/vendor/gsap.min.js" defer></script>
+  <script src="assets/APPS/vendor/ScrollTrigger.min.js" defer></script>
   <script src="assets/APPS/app.js" defer></script>
+  <script src="assets/APPS/motion.js" defer></script>
 </head>
 
 <body>

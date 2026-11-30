@@ -163,36 +163,4 @@
     if (formHint) formHint.textContent = 'يتم الآن فتح تطبيق البريد لإرسال رسالتك.';
     window.location.href = `mailto:${CONTACT_EMAIL}?subject=${subject}&body=${body}`;
   });
-
-  // Portrait stage: gentle pointer / scroll parallax. Skipped for reduced motion.
-  const stage = document.querySelector('.hero-stage');
-  const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  if (stage && !reduceMotion) {
-    const parts = [
-      ['.stage-grid', 10], ['.stage-orb-a', 28], ['.stage-orb-b', -24],
-      ['.stage-word', 16]
-    ].map(([sel, depth]) => [stage.querySelector(sel), depth]).filter(([el]) => el);
-    let px = 0, py = 0, tx = 0, ty = 0, raf = 0, visible = true;
-    const tick = () => {
-      px += (tx - px) * 0.08; py += (ty - py) * 0.08;
-      const rect = stage.getBoundingClientRect();
-      const sy = Math.max(-1, Math.min(1, rect.top / window.innerHeight));
-      parts.forEach(([el, d]) => {
-        el.style.setProperty('--px', `${px * d}px`);
-        el.style.setProperty('--py', `${py * d + sy * d * 2}px`);
-      });
-      if (visible) raf = requestAnimationFrame(tick);
-    };
-    stage.addEventListener('pointermove', (e) => {
-      const r = stage.getBoundingClientRect();
-      tx = (e.clientX - r.left) / r.width - 0.5;
-      ty = (e.clientY - r.top) / r.height - 0.5;
-    });
-    stage.addEventListener('pointerleave', () => { tx = 0; ty = 0; });
-    new IntersectionObserver(([en]) => {
-      visible = en.isIntersecting;
-      if (visible) { cancelAnimationFrame(raf); raf = requestAnimationFrame(tick); }
-    }).observe(stage);
-    raf = requestAnimationFrame(tick);
-  }
 })();
