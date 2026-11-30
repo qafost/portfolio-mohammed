@@ -381,7 +381,7 @@ function viewPublish() {
   return root;
 }
 let lastPub = null;
-const setSteps = (ul, items) => { lastPub = lastPub || {}; lastPub.steps = items.map((x) => [x[0], x[1]]); if (!ul.isConnected) return; ul.replaceChildren(...items.map(([t, s]) => el('li', { class: s, text: t }))); };
+const setSteps = (ul, items) => { lastPub = lastPub || {}; lastPub.steps = items.map((x) => [x[0], x[1]]); ul.replaceChildren(...items.map(([t, s]) => el('li', { class: s, text: t }))); };
 async function blobB64(blob) { return b64(new Uint8Array(await blob.arrayBuffer())); }
 async function publish(btn, stepsUl, out, discardBtn) {
   lastPub = {}; btn.disabled = true; discardBtn.disabled = true; toast(out, '');
@@ -425,7 +425,23 @@ async function publish(btn, stepsUl, out, discardBtn) {
 }
 
 // ---------------- shell ----------------
-const TABS = [['content', '📝', 'المحتوى'], ['projects', '🗂', 'المشاريع'], ['theme', '🎨', 'الشكل'], ['images', '🖼', 'الصور'], ['inbox', '💬', 'الرسائل'], ['publish', '🚀', 'نشر']];
+const ICON = {
+  content: 'M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z M14 3v5h5 M9 13h6 M9 17h6',
+  projects: 'M4 4h7v7H4z M13 4h7v7h-7z M4 13h7v7H4z M13 13h7v7h-7z',
+  theme: 'M12 3s6 6.5 6 11a6 6 0 0 1-12 0c0-4.5 6-11 6-11z',
+  images: 'M4 5h16v14H4z M4 16l5-5 4 4 3-3 4 4 M9 9.5h.01',
+  inbox: 'M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12Z',
+  publish: 'M12 16V4 M7 9l5-5 5 5 M5 20h14',
+};
+const svgIcon = (k) => {
+  const NS = 'http://www.w3.org/2000/svg';
+  const sv = document.createElementNS(NS, 'svg');
+  sv.setAttribute('viewBox', '0 0 24 24'); sv.setAttribute('width', '24'); sv.setAttribute('height', '24'); sv.setAttribute('aria-hidden', 'true');
+  sv.setAttribute('fill', 'none'); sv.setAttribute('stroke', 'currentColor'); sv.setAttribute('stroke-width', '1.8'); sv.setAttribute('stroke-linecap', 'round'); sv.setAttribute('stroke-linejoin', 'round');
+  const p = document.createElementNS(NS, 'path'); p.setAttribute('d', ICON[k]); sv.append(p);
+  return sv;
+};
+const TABS = [['content', 'المحتوى'], ['projects', 'المشاريع'], ['theme', 'الشكل'], ['images', 'الصور'], ['inbox', 'الرسائل'], ['publish', 'نشر']];
 function refreshBar() { const d = $('#dirty'); if (d) d.hidden = !dirty(); }
 function render() {
   const app = $('#app'); const keep = window.scrollY;
@@ -435,7 +451,7 @@ function render() {
       el('a', { class: 'btn sm', href: '../', target: '_blank', rel: 'noopener', text: 'الموقع' }),
       el('button', { class: 'btn sm ghost', type: 'button', onclick: () => { if (!dirty() || confirm('فيه تعديلات غير منشورة. تسجيل الخروج؟')) { forget(); location.reload(); } } }, 'خروج')),
     el('div', { class: 'wrap' }, views[tab]()),
-    el('nav', { class: 'tabs', role: 'tablist' }, TABS.map(([k, ic, lb]) => el('button', { role: 'tab', 'aria-selected': String(k === tab), onclick: () => { tab = k; render(); window.scrollTo(0, 0); } }, el('b', { text: ic }), lb, k === 'inbox' ? el('span', { class: 'badge', id: 'badge', text: String(unread), hidden: !unread }) : null))));
+    el('nav', { class: 'tabs', role: 'tablist' }, TABS.map(([k, lb]) => el('button', { role: 'tab', 'aria-selected': String(k === tab), onclick: () => { tab = k; render(); window.scrollTo(0, 0); } }, el('b', {}, svgIcon(k)), lb, k === 'inbox' ? el('span', { class: 'badge', id: 'badge', text: String(unread), hidden: !unread }) : null))));
   if (keep && tab !== 'theme') window.scrollTo(0, keep);
 }
 window.addEventListener('beforeunload', (e) => { if (dirty()) { e.preventDefault(); e.returnValue = ''; } });
