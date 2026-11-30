@@ -19,35 +19,33 @@ const el = (tag, props = {}, ...kids) => {
 };
 
 // ---------------- secrets (GitHub token + inbox token) ----------------
+// Kept only in sessionStorage (this tab), with a sliding 10-minute idle timeout. Never in the repo, never logged.
 const S = { gh: '', ib: '' };
-let mode = 'session'; let passphrase = '';
+const SKEY = 'adm.sess'; const IDLE_MS = 10 * 60 * 1000;
 const b64 = (u8) => { let s = ''; u8.forEach((b) => { s += String.fromCharCode(b); }); return btoa(s); };
 const unb64 = (s) => Uint8Array.from(atob(s), (c) => c.charCodeAt(0));
-async function deriveKey(pass, salt) {
-  const base = await crypto.subtle.importKey('raw', new TextEncoder().encode(pass), 'PBKDF2', false, ['deriveKey']);
-  return crypto.subtle.deriveKey({ name: 'PBKDF2', salt, iterations: 250000, hash: 'SHA-256' }, base, { name: 'AES-GCM', length: 256 }, false, ['encrypt', 'decrypt']);
-}
-async function persist() {
+let lastTouch = Date.now();
+function persist() {
   try {
-    if (mode === 'enc' && passphrase) {
-      const salt = crypto.getRandomValues(new Uint8Array(16)); const iv = crypto.getRandomValues(new Uint8Array(12));
-      const key = await deriveKey(passphrase, salt);
-      const data = new Uint8Array(await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, key, new TextEncoder().encode(JSON.stringify(S))));
-      localStorage.setItem('adm.enc', JSON.stringify({ s: b64(salt), i: b64(iv), d: b64(data) }));
-      sessionStorage.removeItem('adm.sec');
-    } else {
-      sessionStorage.setItem('adm.sec', JSON.stringify(S));
-    }
+    if (!S.gh && !S.ib) sessionStorage.removeItem(SKEY);
+    else sessionStorage.setItem(SKEY, JSON.stringify({ gh: S.gh, ib: S.ib, t: lastTouch }));
   } catch (_) { /* storage blocked */ }
 }
-async function unlock(pass) {
-  const o = JSON.parse(localStorage.getItem('adm.enc'));
-  const key = await deriveKey(pass, unb64(o.s));
-  const plain = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: unb64(o.i) }, key, unb64(o.d));
-  Object.assign(S, JSON.parse(new TextDecoder().decode(plain)));
-  mode = 'enc'; passphrase = pass;
+function loadSession() {
+  try {
+    sessionStorage.removeItem('adm.sec'); localStorage.removeItem('adm.enc');
+    const o = JSON.parse(sessionStorage.getItem(SKEY) || 'null');
+    if (!o || Date.now() - (o.t || 0) > IDLE_MS) { sessionStorage.removeItem(SKEY); return false; }
+    S.gh = o.gh || ''; S.ib = o.ib || ''; lastTouch = Date.now(); return !!S.gh;
+  } catch (_) { return false; }
 }
-function forget() { try { localStorage.removeItem('adm.enc'); sessionStorage.removeItem('adm.sec'); } catch (_) {} S.gh = ''; S.ib = ''; passphrase = ''; mode = 'session'; }
+function forget() { try { sessionStorage.removeItem(SKEY); localStorage.removeItem('adm.enc'); } catch (_) {} S.gh = ''; S.ib = ''; }
+let touchAt = 0;
+function touch() { const n = Date.now(); if (n - touchAt < 5000) return; touchAt = n; lastTouch = n; if (S.gh || S.ib) persist(); }
+['pointerdown', 'keydown', 'touchstart', 'scroll', 'input'].forEach((ev) => window.addEventListener(ev, touch, { passive: true, capture: true }));
+setInterval(() => { if ((S.gh || S.ib) && Date.now() - lastTouch > IDLE_MS && !(typeof dirty === 'function' && dirty())) { forget(); location.reload(); } }, 15000);
+const looksGh = (t) => /^(github_pat_|ghp_|gho_|ghu_|ghs_)/.test(t);
+const HINT_GH = 'ملاحظة: هنا بتكتب توكن GitHub (بيبدأ بـ github_pat_) وليس ADMIN_TOKEN بتاع Cloudflare.';
 
 // ---------------- GitHub API ----------------
 async function gh(path, opts = {}) {
@@ -285,8 +283,8 @@ function viewImages() {
 
 // ---------------- inbox ----------------
 const wUrl = () => String(content?.contact?.workerUrl || '').replace(/\/+$/, '');
-async function ib(path, opts = {}) {
-  const r = await fetch(wUrl() + path, { ...opts, headers: { Authorization: `Bearer ${S.ib}`, ...(opts.body ? { 'Content-Type': 'application/json' } : {}) }, cache: 'no-store' });
+async function ib(path, opts = {}, tok) {
+  const r = await fetch(wUrl() + path, { ...opts, headers: { Authorization: `Bearer ${tok || S.ib}`, ...(opts.body ? { 'Content-Type': 'application/json' } : {}) }, cache: 'no-store' });
   if (!r.ok) { const e = new Error(String(r.status)); e.status = r.status; throw e; }
   return r.json();
 }
@@ -299,7 +297,7 @@ async function loadInbox(silent) {
     threads = [...by.values()].map((ms) => ms.sort((a, b) => a.ts - b.ts)).sort((a, b) => b[b.length - 1].ts - a[a.length - 1].ts);
     unread = d.unread; updateBadge(); if (tab === 'inbox') { const a = document.activeElement; if (!silent || !(a && a.tagName === 'TEXTAREA')) render(); }
   } catch (e) {
-    if (e.status === 401 || e.status === 429) { S.ib = ''; await persist(); inboxErr = e.status === 429 ? 'محاولات كتير غلط. استنى ربع ساعة.' : 'الرمز غير صحيح.'; if (tab === 'inbox') render(); }
+    if (e.status === 401 || e.status === 429) { S.ib = ''; persist(); inboxErr = e.status === 429 ? 'محاولات كتير غلط. استنى ربع ساعة.' : 'الرمز غير صحيح.'; if (tab === 'inbox') render(); }
     else if (!silent) { inboxErr = 'تعذّر الاتصال بصندوق الرسائل.'; if (tab === 'inbox') render(); }
   }
 }
@@ -315,9 +313,23 @@ function viewInbox() {
     return root;
   }
   if (!S.ib) {
-    const inp = el('input', { type: 'password', dir: 'ltr', autocomplete: 'off', placeholder: 'ADMIN_TOKEN' });
-    root.append(el('div', { class: 'card', style: 'max-width:none' }, el('h2', { text: 'فتح الرسائل' }), el('p', { class: 'muted', text: 'اكتب الرمز السري للصندوق (ADMIN_TOKEN اللي حطيته في Cloudflare). مش بيتحفظ في الموقع ولا الريبو.' }), inp,
-      el('button', { class: 'btn primary', style: 'margin-top:10px', type: 'button', onclick: async () => { S.ib = inp.value.trim(); await persist(); await loadInbox(false); render(); } }, 'فتح'), msg));
+    const inp = el('input', { type: 'text', class: 'secret', dir: 'ltr', autocomplete: 'off', autocapitalize: 'off', autocorrect: 'off', spellcheck: 'false', name: 'inbox-admin-code', id: 'ib-token', 'aria-label': 'رمز ADMIN_TOKEN بتاع صندوق الرسائل' });
+    const submit = async () => {
+      const v = inp.value.trim(); const m = $('#ib-msg');
+      if (!v) { toast(m, 'اكتب ADMIN_TOKEN الأول.'); return; }
+      if (looksGh(v)) { toast(m, 'ده توكن GitHub مش ADMIN_TOKEN. هنا بتكتب الرمز السري اللي حطيته في Cloudflare للـ Worker.'); return; }
+      btn.disabled = true; toast(m, 'جاري التحقق...', true);
+      try { await ib('/api/messages', {}, v); S.ib = v; lastTouch = Date.now(); persist(); await loadInbox(true); render(); }
+      catch (e) {
+        toast(m, e.status === 401 ? 'الرمز غير صحيح. لازم يكون نفس ADMIN_TOKEN المحفوظ كـ Secret على الـ Worker في Cloudflare.' : e.status === 429 ? 'محاولات كتير غلط. استنى ربع ساعة وجرّب تاني.' : e.status === 404 ? 'الـ Worker ده مش بيرد على /api/messages. راجع رابط الـ Worker.' : e.status ? `الـ Worker رجّع خطأ (${e.status}).` : 'تعذّر الاتصال بالـ Worker. راجع الإنترنت ورابط الـ Worker.');
+        btn.disabled = false;
+      }
+    };
+    const btn = el('button', { class: 'btn primary', style: 'margin-top:10px', type: 'button', onclick: submit }, 'تحقّق وافتح');
+    inp.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); submit(); } });
+    root.append(el('div', { class: 'card', style: 'max-width:none' }, el('h2', { text: 'فتح الرسائل' }),
+      el('label', { for: 'ib-token', text: 'رمز صندوق الرسائل (ADMIN_TOKEN)' }),
+      el('p', { class: 'muted', text: 'ده الرمز السري اللي حطيته على الـ Worker في Cloudflare. مش توكن GitHub. مش بيتحفظ في الريبو، وبيفضل 10 دقايق من آخر نشاط.' }), inp, btn, msg));
     return root;
   }
   root.append(el('div', { class: 'row', style: 'margin-bottom:10px' }, el('h2', { class: 'grow', text: `الرسائل (${unread} جديدة)` }),
@@ -456,40 +468,45 @@ function render() {
 }
 window.addEventListener('beforeunload', (e) => { if (dirty()) { e.preventDefault(); e.returnValue = ''; } });
 
+let pollOn = false;
 async function enter() {
   const msg = $('#login-msg');
   try {
-    const repo = await gh(`/repos/${REPO}`);
-    if (!repo.permissions || !repo.permissions.push) throw Object.assign(new Error('nopush'), { status: 403 });
+    let repo;
+    try { repo = await gh(`/repos/${REPO}`); }
+    catch (e) {
+      if (e.status === 401) throw Object.assign(new Error('bad'), { fa: 'التوكن غير صحيح أو منتهي (GitHub رفضه). تأكد إنك نسخت توكن GitHub كامل. ' + HINT_GH });
+      if (e.status === 404 || e.status === 403) throw Object.assign(new Error('noaccess'), { fa: 'التوكن سليم لكن مالوش وصول للريبو portfolio-mohammed. افتح التوكن في GitHub واختار الريبو ده في Repository access.' });
+      throw e;
+    }
+    if (!repo.permissions || !repo.permissions.push) throw Object.assign(new Error('nopush'), { fa: 'التوكن شايف الريبو لكن مالوش صلاحية الكتابة. فعّل Contents: Read and write (وPull requests لو محتاج) في التوكن.' });
     const f = await gh(`/repos/${REPO}/contents/${CONTENT_PATH}?ref=${BRANCH}`);
     content = JSON.parse(b64ToUtf8(f.content)); original = JSON.stringify(content);
     content.theme = content.theme || {}; content.theme.light = { ...DEF.light, ...content.theme.light }; content.theme.dark = { ...DEF.dark, ...content.theme.dark };
     content.theme.font = content.theme.font || 'Alexandria'; original = JSON.stringify(content);
     $('#login').hidden = true; $('#app').hidden = false; render();
-    loadInbox(true); setInterval(() => { if (!document.hidden) loadInbox(true); }, 12000);
+    loadInbox(true); if (!pollOn) { pollOn = true; setInterval(() => { if (!document.hidden) loadInbox(true); }, 12000); }
     return true;
   } catch (e) {
     S.gh = '';
-    toast(msg, e.status === 401 ? 'التوكن غير صحيح أو منتهي.' : e.status === 403 || e.status === 404 || e.message === 'nopush' ? 'التوكن ده مالوش صلاحية الكتابة على هذا الريبو.' : 'تعذّر الاتصال. جرّب تاني.');
+    toast(msg, e.fa || (e.status ? `GitHub رجّع خطأ (${e.status}). جرّب تاني.` : 'تعذّر الاتصال بـ GitHub. راجع الإنترنت وجرّب تاني.'));
     return false;
   }
 }
 async function boot() {
+  const form = $('#login-form'); const msg = $('#login-msg'); const tokEl = $('#token'); const btn = $('#login-btn');
+  const go = async () => {
+    const v = tokEl.value.trim();
+    if (!v) { toast(msg, 'اكتب توكن GitHub الأول.'); return; }
+    if (!looksGh(v)) { toast(msg, 'ده شكله مش توكن GitHub (توكن GitHub بيبدأ بـ github_pat_). ' + (v.length < 80 ? 'لو ده ADMIN_TOKEN فهو بتاع الرسائل وبيتكتب في تبويب "الرسائل" بعد الدخول.' : '')); return; }
+    btn.disabled = true; toast(msg, 'جاري التحقق من التوكن...', true);
+    S.gh = v;
+    try { if (await enter()) { lastTouch = Date.now(); persist(); tokEl.value = ''; } } finally { btn.disabled = false; }
+  };
+  form.addEventListener('submit', (e) => { e.preventDefault(); go(); });
+  btn.addEventListener('click', (e) => { e.preventDefault(); go(); });
   $('#login').hidden = false;
-  let enc = null; try { enc = localStorage.getItem('adm.enc'); } catch (_) {}
-  if (enc) { $('#unlock-box').hidden = false; $('#token-box').hidden = true; }
-  try { const s = sessionStorage.getItem('adm.sec'); if (s) { Object.assign(S, JSON.parse(s)); if (S.gh && await enter()) return; } } catch (_) {}
-  $('#forget-btn').addEventListener('click', () => { forget(); location.reload(); });
-  $('#login-form').addEventListener('submit', async (e) => {
-    e.preventDefault(); const msg = $('#login-msg'); toast(msg, '');
-    const btn = e.submitter; if (btn) btn.disabled = true;
-    try {
-      if (btn && btn.dataset.mode === 'unlock') { try { await unlock($('#unlock-pass').value); } catch (_) { toast(msg, 'عبارة السر غير صحيحة.'); return; } }
-      else { S.gh = $('#token').value.trim(); const p = $('#pass').value; if (p) { mode = 'enc'; passphrase = p; } else { mode = 'session'; } }
-      if (!S.gh) { toast(msg, 'اكتب التوكن.'); return; }
-      if (await enter()) { await persist(); $('#token').value = ''; $('#pass').value = ''; }
-    } finally { if (btn) btn.disabled = false; }
-  });
+  if (loadSession()) { toast(msg, 'جاري استعادة الجلسة...', true); if (await enter()) return; persist(); }
 }
 boot();
 })();
