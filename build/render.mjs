@@ -108,6 +108,11 @@ const themeCss = `:root{--font-ar:'${font}',system-ui,sans-serif;${themeVars('da
 
 // ---- context + render
 const ctx = JSON.parse(JSON.stringify(c));
+// Worker URL must be a real https URL; anything else counts as "not configured" (chat hidden, form uses mail).
+const cleanWorker = (v) => {
+  try { const u = new URL(String(v || '').trim()); return u.protocol === 'https:' && u.hostname.includes('.') ? u.origin : ''; } catch (_) { return ''; }
+};
+if (ctx.contact) ctx.contact.workerUrl = cleanWorker(ctx.contact.workerUrl);
 ctx.projects = { ...ctx.projects, count: pad(items.length) };
 ctx.skills = { ...ctx.skills, count: pad(skills.length) };
 ctx.contact = { ...ctx.contact, hintShown: ctx.contact?.workerUrl ? (ctx.contact.hintWorker || '') : (ctx.contact?.hint || '') };
