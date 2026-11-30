@@ -105,7 +105,6 @@
   set('.about-stats .stat', { from: { y: 30 } });
   set('.skill-card', { from: { x: -30 } });
   set('.project-filters, .project-coming', { from: { y: 30 } });
-  set('.project-card', { from: { y: 50, scale: .97 } });
   set('.contact-copy > *, .contact-form', { from: { y: 30 } });
   set('.site-footer', { from: { y: 20 } });
 
@@ -122,12 +121,6 @@
     });
   });
 
-  // Parallax on project images.
-  if (!lite) qa('.project-visual img').forEach((img) => {
-    gsap.fromTo(img, { yPercent: -6, scale: 1.12 }, { yPercent: 6, ease: 'none',
-      scrollTrigger: { trigger: img.closest('.project-visual') || img, start: 'top bottom', end: 'bottom top', scrub: true } });
-  });
-
   // ---- Hover effects (desktop) ----
   if (fine && !lite) {
     qa('.button-primary, .header-cta').forEach((el) => {
@@ -139,10 +132,6 @@
         y((e.clientY - r.top - r.height / 2) * .35);
       });
       el.addEventListener('pointerleave', () => { x(0); y(0); });
-    });
-    qa('.project-card').forEach((card) => {
-      card.addEventListener('pointerenter', () => gsap.to(card, { y: -6, duration: .5, ease }));
-      card.addEventListener('pointerleave', () => gsap.to(card, { y: 0, duration: .6, ease }));
     });
   }
 

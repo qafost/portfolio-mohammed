@@ -105,7 +105,7 @@
         observer.unobserve(entry.target);
       });
     }, { threshold: 0.12 });
-    document.querySelectorAll('.section-block .section-heading, .about-content > *, .about-stats .stat, .skill-card, .project-filters, .project-card, .project-coming, .contact-copy > *, .contact-form, .site-footer').forEach((element) => {
+    document.querySelectorAll('.section-block .section-heading, .about-content > *, .about-stats .stat, .skill-card, .project-filters, .project-coming, .contact-copy > *, .contact-form, .site-footer').forEach((element) => {
       element.classList.add('reveal');
       const siblings = [...element.parentElement.children].filter((child) => child.classList.contains('reveal') || child === element);
       element.style.transitionDelay = `${Math.min(siblings.indexOf(element), 6) * 80}ms`;
