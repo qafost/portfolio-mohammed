@@ -271,7 +271,7 @@ h1 em { display: block; font-weight: 300; }
   padding-top: 36px;
   border-top: 1px solid var(--line);
   display: grid;
-  grid-template-columns: 1fr minmax(240px, 300px);
+  grid-template-columns: 1fr;
   gap: 64px;
   align-items: end;
 }
@@ -661,3 +661,104 @@ h1 .line:nth-child(3) > * { animation-delay: .48s; }
   .reveal { opacity: 1; transform: none; }
   .section-block::before { transform: scaleX(.18); }
 }
+
+
+/* ==========================================================
+   Hero portrait stage: full-width, layered backdrop
+   ========================================================== */
+html { overflow-x: clip; }
+.hero { padding-bottom: 40px; }
+.hero-stage {
+  --stage-bg: #0f1d17;
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  width: 100%;
+  height: clamp(420px, 62vw, 760px);
+  background: var(--stage-bg);
+  color: #f4f1ea;
+}
+.stage-bg { position: absolute; inset: 0; z-index: -1; overflow: hidden; }
+.stage-layer { position: absolute; display: block; }
+.stage-glow {
+  inset: 0;
+  background:
+    radial-gradient(60% 80% at 50% 38%, rgba(166,214,187,.28), transparent 70%),
+    linear-gradient(180deg, #14281f 0%, #0b1511 100%);
+}
+.stage-grid {
+  inset: -20% -10%;
+  background-image:
+    linear-gradient(rgba(166,214,187,.12) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(166,214,187,.12) 1px, transparent 1px);
+  background-size: 56px 56px;
+  -webkit-mask-image: radial-gradient(70% 70% at 50% 45%, #000 20%, transparent 75%);
+  mask-image: radial-gradient(70% 70% at 50% 45%, #000 20%, transparent 75%);
+  animation: grid-drift 24s linear infinite;
+}
+.stage-orb { border-radius: 50%; filter: blur(60px); opacity: .55; background: #a6d6bb; }
+.stage-orb-a { width: 38vw; height: 38vw; max-width: 460px; max-height: 460px; inset-inline-start: 6%; top: 8%; animation: float-a 14s ease-in-out infinite; }
+.stage-orb-b { width: 30vw; height: 30vw; max-width: 360px; max-height: 360px; inset-inline-end: 4%; bottom: 0; opacity: .32; animation: float-b 17s ease-in-out infinite; }
+.stage-ring { border-radius: 50%; border: 1px solid rgba(166,214,187,.35); left: 50%; top: 46%; translate: -50% -50%; }
+.stage-ring-a { width: min(70vw, 620px); aspect-ratio: 1; animation: ring-pulse 7s ease-in-out infinite; }
+.stage-ring-b { width: min(96vw, 900px); aspect-ratio: 1; border-color: rgba(166,214,187,.16); animation: ring-pulse 9s ease-in-out 1.5s infinite; }
+.stage-word {
+  position: absolute; left: 0; right: 0; top: 12%;
+  text-align: center; direction: ltr; white-space: nowrap;
+  font: 600 clamp(64px, 17vw, 260px)/1 var(--font-ar);
+  letter-spacing: .02em;
+  color: transparent;
+  -webkit-text-stroke: 1px rgba(166,214,187,.22);
+  animation: word-drift 18s ease-in-out infinite alternate;
+}
+.stage-portrait {
+  position: absolute; left: 50%; bottom: 0; translate: -50% 0;
+  width: min(100%, 980px); height: 100%;
+  object-fit: cover; object-position: 50% 10%;
+  mix-blend-mode: lighten;
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 12%, #000 88%, transparent), linear-gradient(180deg, #000 70%, transparent);
+  -webkit-mask-composite: source-in;
+  mask-image: linear-gradient(90deg, transparent, #000 12%, #000 88%, transparent), linear-gradient(180deg, #000 70%, transparent);
+  mask-composite: intersect;
+  filter: saturate(1.05) contrast(1.05);
+  animation: stage-in 1.6s var(--ease) .5s both, breathe 9s ease-in-out 2.2s infinite;
+  will-change: transform;
+}
+.stage-shade {
+  position: absolute; inset: 0;
+  background: linear-gradient(180deg, rgba(11,21,17,.35) 0%, transparent 30%, transparent 55%, rgba(11,21,17,.92) 100%);
+}
+.stage-caption {
+  position: absolute; inset-inline: 0; bottom: 64px;
+  display: flex; flex-direction: column; gap: 4px;
+  animation: rise 1s var(--ease) 1.3s both;
+}
+.stage-caption strong { font-size: clamp(22px, 3vw, 34px); font-weight: 500; }
+.stage-caption span { color: #a6d6bb; font-size: 15px; font-weight: 300; }
+.stage-marquee {
+  position: absolute; inset-inline: 0; bottom: 0; height: 44px;
+  display: flex; align-items: center; overflow: hidden; direction: ltr;
+  border-top: 1px solid rgba(166,214,187,.22);
+  background: rgba(11,21,17,.7);
+  backdrop-filter: blur(6px);
+}
+.marquee-track { display: flex; gap: 40px; white-space: nowrap; padding-inline: 20px; animation: marquee 26s linear infinite; }
+.marquee-track span { font-size: 13px; letter-spacing: .14em; text-transform: uppercase; color: rgba(244,241,234,.7); }
+.marquee-track span::after { content: '\2731'; margin-inline-start: 40px; color: #a6d6bb; }
+
+@keyframes stage-in { from { opacity: 0; transform: translateY(40px) scale(1.06); } to { opacity: 1; transform: none; } }
+@keyframes breathe { 0%,100% { transform: scale(1); } 50% { transform: scale(1.025); } }
+@keyframes grid-drift { to { transform: translateY(56px); } }
+@keyframes float-a { 0%,100% { transform: translate(0,0); } 50% { transform: translate(40px,30px); } }
+@keyframes float-b { 0%,100% { transform: translate(0,0); } 50% { transform: translate(-50px,-30px); } }
+@keyframes ring-pulse { 0%,100% { transform: scale(1); opacity: .9; } 50% { transform: scale(1.06); opacity: .4; } }
+@keyframes word-drift { from { transform: translateX(-3%); } to { transform: translateX(3%); } }
+@keyframes marquee { to { transform: translateX(-50%); } }
+
+.stage-bg .stage-layer, .stage-word { will-change: transform; }
+
+@media (prefers-reduced-motion: reduce) {
+  .stage-portrait, .stage-caption { animation: none !important; opacity: 1; transform: none; }
+}
+
+.stage-grid, .stage-orb, .stage-word { translate: var(--px, 0) var(--py, 0); }
