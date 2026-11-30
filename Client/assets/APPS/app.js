@@ -30,7 +30,7 @@
       if (icon) icon.textContent = lightModeIsActive ? '☾' : '☀';
     }
     const themeColor = document.querySelector('meta[name="theme-color"]');
-    if (themeColor) themeColor.content = nextTheme === 'light' ? '#f6f6fb' : '#07080f';
+    if (themeColor) themeColor.content = nextTheme === 'light' ? '#f5efe4' : '#0e0d0b';
     if (save) {
       try { localStorage.setItem('portfolio-theme', nextTheme); } catch (_) { /* Storage may be unavailable. */ }
     }
