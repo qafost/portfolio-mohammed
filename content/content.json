@@ -372,7 +372,7 @@
     "hintWorker": "رسالتك تصلني مباشرة وسأرد عليك."
   },
   "theme": {
-    "font": "Cairo",
+    "font": "Tajawal",
     "light": {
       "bg": "#f4f1ea",
       "bg2": "#ebe7dd",
@@ -390,7 +390,7 @@
       "onAccent": "#0f1a14"
     }
   },
-  "version": 6,
+  "version": 7,
   "chat": {
     "enabled": true,
     "title": "تحدث معي",
