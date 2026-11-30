@@ -301,7 +301,7 @@
     "homeAria": "محمد خالد، الصفحة الرئيسية",
     "nameEn": "Mohammed Khaled",
     "role": "مطوّر واجهات أمامية",
-    "name": "Qavento"
+    "name": "محمد خالد"
   },
   "hero": {
     "contactBtn": "تواصل معي",
@@ -390,7 +390,7 @@
       "onAccent": "#0f1a14"
     }
   },
-  "version": 8,
+  "version": 9,
   "chat": {
     "enabled": true,
     "title": "تحدث معي",
