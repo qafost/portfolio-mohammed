@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow, noarchive, nosnippet, noimageindex">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; connect-src https://api.github.com https://*.workers.dev; frame-src 'self'; base-uri 'none'; form-action 'none'">
+<meta name="theme-color" content="#f4f1ea">
+<title>لوحة التحكم</title>
+<link rel="stylesheet" href="admin.css">
+</head>
+<body>
+<div id="app" hidden></div>
+<main id="login" class="login" hidden>
+  <div class="card">
+    <h1>لوحة التحكم</h1>
+    <p class="muted">هذه الصفحة لصاحب الموقع فقط. التعديل لا يتم إلا بتوكن GitHub الخاص بك.</p>
+    <form id="login-form" autocomplete="off">
+      <div id="unlock-box" hidden>
+        <label for="unlock-pass">عبارة السر (لفتح التوكن المحفوظ)</label>
+        <input id="unlock-pass" type="password" autocomplete="off">
+        <button class="btn primary" type="submit" data-mode="unlock">فتح</button>
+        <button class="btn ghost" type="button" id="forget-btn">مسح التوكن المحفوظ</button>
+      </div>
+      <div id="token-box">
+        <label for="token">توكن GitHub</label>
+        <input id="token" type="password" dir="ltr" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="github_pat_...">
+        <label for="pass">عبارة سر (اختياري)</label>
+        <input id="pass" type="password" autocomplete="off" placeholder="لو كتبتها يتحفظ التوكن مشفّرًا على جهازك">
+        <p class="hint">بدون عبارة سر: التوكن يبقى في هذا التبويب فقط ويتمسح لما تقفله.</p>
+        <button class="btn primary" type="submit" data-mode="token">دخول</button>
+      </div>
+      <p id="login-msg" class="msg" role="alert"></p>
+    </form>
+  </div>
+</main>
+<script src="admin.js"></script>
+</body>
+</html>

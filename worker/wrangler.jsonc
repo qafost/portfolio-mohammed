@@ -1,0 +1,16 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "portfolio-inbox",
+  "main": "src/index.js",
+  "compatibility_date": "2026-11-01",
+  "workers_dev": true,
+  "observability": { "enabled": true },
+  "vars": {
+    // Only these sites may post messages / read the inbox from a browser.
+    "ALLOWED_ORIGINS": "https://qafost.github.io"
+  },
+  // D1 database for the messages. `wrangler deploy` creates it on first deploy if no id is given.
+  "d1_databases": [
+    { "binding": "DB", "database_name": "portfolio-inbox" }
+  ]
+}

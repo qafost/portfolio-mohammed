@@ -102,3 +102,9 @@
 ## التواصل
 
 بيانات البريد وروابط الحسابات الموجودة في المشروع حاليًا أمثلة تجريبية (`your@email.com` و`username`). استبدلها ببياناتك الفعلية قبل مشاركة الموقع.
+
+## لوحة التحكم (جديد)
+
+المحتوى بقى في `content/content.json` والموقع بيتبني من `src/template.html` بواسطة `node build/render.mjs`
+(GitHub Actions بيعمل ده قبل كل نشر، الناتج في `dist/`). التعديل من الصفحة الخاصة بصاحب الموقع، والإعداد في
+[docs/ADMIN-SETUP.md](docs/ADMIN-SETUP.md). للتجربة محليًا: `node build/render.mjs && cd dist && python3 -m http.server`.

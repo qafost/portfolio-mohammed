@@ -1,7 +1,8 @@
 (() => {
   'use strict';
 
-  const CONTACT_EMAIL = 'qafost@gmail.com';
+  const emailLink = document.querySelector('a.contact-email');
+  const CONTACT_EMAIL = emailLink ? emailLink.getAttribute('href').replace(/^mailto:/, '') : '';
   const root = document.documentElement;
   const header = document.querySelector('.site-header');
   const navLinks = [...document.querySelectorAll('.nav-link')];
@@ -13,11 +14,6 @@
 
   if (year) year.textContent = new Date().getFullYear();
 
-  document.querySelectorAll('a[href="mailto:qafost@gmail.com"]').forEach((link) => {
-    link.href = `mailto:${CONTACT_EMAIL}`;
-    if (link.classList.contains('contact-email')) link.firstChild.textContent = CONTACT_EMAIL;
-  });
-
   // Keep the portfolio in the visitor's chosen day/night mode between visits.
   const setTheme = (theme, save = true) => {
     const nextTheme = theme === 'light' ? 'light' : 'dark';
@@ -27,7 +23,7 @@
       themeButton.setAttribute('aria-label', lightModeIsActive ? 'تفعيل الوضع الليلي' : 'تفعيل الوضع النهاري');
       themeButton.title = lightModeIsActive ? 'تفعيل الوضع الليلي' : 'تفعيل الوضع النهاري';
     }
-    const themeColor = nextTheme === 'light' ? '#f4f1ea' : '#121311';
+    const themeColor = (getComputedStyle(root).getPropertyValue('--bg') || '').trim() || (nextTheme === 'light' ? '#f4f1ea' : '#121311');
     document.querySelectorAll('meta[name="theme-color"]').forEach((meta) => { meta.content = themeColor; });
     if (save) {
       try { localStorage.setItem('portfolio-theme', nextTheme); } catch (_) { /* Storage may be unavailable. */ }
@@ -119,7 +115,8 @@
 
   const contactForm = document.querySelector('#contact-form');
   const formHint = document.querySelector('#form-hint');
-  contactForm?.addEventListener('submit', (event) => {
+  const workerUrl = (contactForm?.dataset.worker || '').replace(/\/+$/, '');
+  contactForm?.addEventListener('submit', async (event) => {
     event.preventDefault();
     if (!contactForm.reportValidity()) return;
 
@@ -127,15 +124,34 @@
     const name = String(formData.get('name') || '').trim();
     const email = String(formData.get('email') || '').trim();
     const message = String(formData.get('message') || '').trim();
-    const subject = encodeURIComponent(`رسالة جديدة من ${name}`);
-    const body = encodeURIComponent(`الاسم: ${name}\nالبريد الإلكتروني: ${email}\n\nالرسالة:\n${message}`);
 
-    if (!CONTACT_EMAIL || CONTACT_EMAIL === 'your@email.com') {
-      if (formHint) formHint.textContent = 'أضف بريدك الحقيقي في ملف app.js لتفعيل إرسال الرسائل.';
+    if (workerUrl) {
+      // Messages go to the owner's private inbox (Cloudflare Worker). No mail app needed.
+      const button = contactForm.querySelector('button[type="submit"]');
+      let vid = '';
+      try { vid = localStorage.getItem('visitor-id') || ''; if (!vid) { vid = (crypto.randomUUID ? crypto.randomUUID() : String(Date.now()) + Math.random().toString(16).slice(2)); localStorage.setItem('visitor-id', vid); } } catch (_) { /* no storage */ }
+      if (button) button.disabled = true;
+      if (formHint) formHint.textContent = '...';
+      try {
+        const res = await fetch(`${workerUrl}/api/message`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ name, contact: email, message, vid, website: String(formData.get('website') || '') }),
+        });
+        if (!res.ok) throw new Error(String(res.status));
+        contactForm.reset();
+        if (formHint) formHint.textContent = contactForm.dataset.ok || 'تم الإرسال.';
+      } catch (_) {
+        if (formHint) formHint.textContent = contactForm.dataset.err || 'تعذّر الإرسال.';
+      } finally {
+        if (button) button.disabled = false;
+      }
       return;
     }
 
-    if (formHint) formHint.textContent = 'يتم الآن فتح تطبيق البريد لإرسال رسالتك.';
+    const subject = encodeURIComponent(`رسالة جديدة من ${name}`);
+    const body = encodeURIComponent(`الاسم: ${name}\nالبريد الإلكتروني: ${email}\n\nالرسالة:\n${message}`);
+    if (!CONTACT_EMAIL) return;
     window.location.href = `mailto:${CONTACT_EMAIL}?subject=${subject}&body=${body}`;
   });
 })();
