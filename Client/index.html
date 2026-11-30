@@ -40,10 +40,8 @@
 
   <!-- Motion: GSAP + ScrollTrigger are vendored locally (no CDN). -->
   <script>
-    if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-      document.documentElement.classList.add('gsap-pending');
-      setTimeout(function () { document.documentElement.classList.remove('gsap-pending'); }, 3000);
-    }
+    document.documentElement.classList.add('gsap-pending');
+    setTimeout(function () { document.documentElement.classList.remove('gsap-pending'); }, 3000);
   </script>
 
   <!-- JavaScript -->

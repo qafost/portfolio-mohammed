@@ -93,7 +93,7 @@
 
 @media (max-width: 820px) {
   .hero-stage { height: clamp(380px, 120vw, 560px); }
-  .stage-portrait { width: 160%; object-position: 50% 8%; }
+  .stage-portrait { width: 100%; left: 0; object-position: 50% 8%; }
   .stage-caption { bottom: 56px; }
   .stage-word { top: 16%; }
 }
