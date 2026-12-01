@@ -109,7 +109,7 @@ async function pushNtfy(env, row) {
   const who = String(row.name || '').trim() || 'زائر';
   try {
     await fetch(server + '/' + encodeURIComponent(topic) +
-      '?title=' + encodeURIComponent('رسالة جديدة من ' + who) + '&priority=high&tags=speech_balloon',
+      '?title=' + encodeURIComponent(who) + '&priority=high&tags=speech_balloon',
       { method: 'POST', headers: { 'Content-Type': 'text/plain; charset=utf-8' }, body: String(row.body || '') });
   } catch (_) { /* push is best effort */ }
 }
