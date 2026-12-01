@@ -317,8 +317,7 @@
     "siteName": "Mohammed Khaled Portfolio"
   },
   "site": {
-    "url": "https://qafost.github.io/portfolio-mohammed/",
-    "version": "3.2.4"
+    "url": "https://qafost.github.io/portfolio-mohammed/"
   },
   "images": {
     "logo": "assets/IMAGES/٢٠٢٥٠٩٠٢_١٤٥٧٥٧.jpg",
@@ -402,7 +401,7 @@
     "okMsg": "وصلتني رسالتك، شكرًا. سيرد عليك المساعد الآلي في المحادثة الآن، وأرد أنا بنفسي قريبًا.",
     "errMsg": "تعذّر الإرسال الآن. جرّب مرة أخرى أو راسلني على البريد.",
     "hintWorker": "رسالتك تصلني مباشرة وسأرد عليك.",
-    "waFloat": true,
+    "waFloat": false,
     "waFloatLabel": "واتساب",
     "waMessage": "السلام عليكم، شفت البورتفوليو بتاعك وحابب أتكلم معاك بخصوص مشروع."
   },
@@ -425,7 +424,7 @@
       "onAccent": "#0f1a14"
     }
   },
-  "version": 19,
+  "version": 20,
   "chat": {
     "enabled": true,
     "title": "تحدث معي",
