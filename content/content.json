@@ -424,9 +424,9 @@
       "onAccent": "#0f1a14"
     }
   },
-  "version": 20,
+  "version": 21,
   "chat": {
-    "enabled": true,
+    "enabled": false,
     "title": "تحدث معي",
     "sub": "اكتب رسالتك وهرد عليك هنا",
     "placeholder": "اكتب رسالتك...",
