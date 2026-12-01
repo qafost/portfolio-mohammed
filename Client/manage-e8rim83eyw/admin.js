@@ -61,7 +61,7 @@ const b64ToUtf8 = (s) => new TextDecoder().decode(unb64(s.replace(/\n/g, '')));
 
 // ---------------- state ----------------
 let content = null; let original = ''; const files = new Map(); // path -> {blob, url}
-let tab = 'content'; let unread = 0; let threads = [];
+let tab = (['home','content','projects','theme','images','inbox','publish'].includes(location.hash.slice(1)) ? location.hash.slice(1) : 'home'); let unread = 0; let threads = [];
 const dirty = () => JSON.stringify(content) !== original || files.size > 0;
 const getp = (o, p) => p.split('.').reduce((a, k) => (a == null ? a : a[k]), o);
 const setp = (o, p, v) => { const ks = p.split('.'); let d = o; for (const k of ks.slice(0, -1)) d = d[k] = d[k] || {}; d[ks[ks.length - 1]] = v; };
@@ -128,6 +128,20 @@ function fileInput(label, onFile) {
 }
 
 // ---------------- views ----------------
+function viewHome() {
+  const root = el('div');
+  const shown = (content.projects.items || []).filter((p) => p.visible !== false).length;
+  root.append(el('div', { class: 'hero-card' }, el('h2', { text: `أهلًا ${content.brand?.name || ''}` }),
+    el('p', { text: dirty() ? 'عندك تعديلات لسه ما اتنشرتش.' : 'كل حاجة منشورة ومحدّثة.' }),
+    el('div', { class: 'row' }, el('button', { class: 'btn', type: 'button', onclick: () => go('publish') }, dirty() ? 'نشر التعديلات' : 'صفحة النشر'),
+      el('a', { class: 'btn', href: '../', target: '_blank', rel: 'noopener', text: 'افتح الموقع' }))));
+  const stat = (n, l, t) => el('button', { class: 'stat', type: 'button', onclick: () => go(t) }, el('b', { text: String(n) }), el('span', { text: l }));
+  root.append(el('div', { class: 'stats' }, stat(shown, 'مشروع ظاهر', 'projects'), stat(wUrl() ? unread : '-', 'رسالة جديدة', 'inbox'), stat(content.skills?.items?.length || 0, 'أداة', 'content')));
+  const q = (k, label) => el('button', { type: 'button', onclick: () => go(k) }, el('i', {}, svgIcon(k)), label);
+  root.append(el('div', { class: 'quick' }, q('content', 'تعديل النصوص'), q('projects', 'المشاريع'), q('theme', 'الألوان والخط'), q('images', 'الصور')));
+  return root;
+}
+function go(k) { tab = k; render(); window.scrollTo(0, 0); }
 function viewContent() {
   const root = el('div');
   SCHEMA.forEach(([title, fields], i) => {
@@ -170,7 +184,7 @@ function viewProjects() {
     root.replaceChildren();
     content.projects.items.forEach((p, i) => {
       const head = el('div', { class: 'proj-head' },
-        el('div', { class: 't', text: `${String(i + 1).padStart(2, '0')}  ${p.name || 'بدون اسم'}` }),
+        el('div', { class: 'num', text: String(i + 1) }), el('div', { class: 't', text: p.name || 'بدون اسم' }),
         p.visible === false ? el('span', { class: 'hid', text: 'مخفي' }) : null,
         el('button', { class: 'btn sm', type: 'button', 'aria-label': 'فوق', onclick: () => { move(content.projects.items, i, -1); openProj = -1; draw(); refreshBar(); } }, '↑'),
         el('button', { class: 'btn sm', type: 'button', 'aria-label': 'تحت', onclick: () => { move(content.projects.items, i, 1); openProj = -1; draw(); refreshBar(); } }, '↓'),
@@ -294,7 +308,7 @@ async function loadInbox(silent) {
     const by = new Map();
     d.messages.forEach((m) => { if (!by.has(m.vid)) by.set(m.vid, []); by.get(m.vid).push(m); });
     threads = [...by.values()].map((ms) => ms.sort((a, b) => a.ts - b.ts)).sort((a, b) => b[b.length - 1].ts - a[a.length - 1].ts);
-    unread = d.unread; updateBadge(); if (tab === 'inbox') { const a = document.activeElement; if (!silent || !(a && a.tagName === 'TEXTAREA')) render(); }
+    unread = d.unread; updateBadge(); if (tab === 'inbox' || tab === 'home') { const a = document.activeElement; if (!silent || !(a && a.tagName === 'TEXTAREA')) render(); }
   } catch (e) {
     if (e.status === 401 || e.status === 429 || e.status === 503) { inboxErr = e.status === 429 ? 'محاولات كتير غلط. استنى ربع ساعة.' : e.status === 503 ? 'الـ Worker مش قادر يتحقق من توكن GitHub دلوقتي. جرّب تاني بعد شوية.' : 'صندوق الرسائل رفض التوكن. اتأكد إن التوكن ليه صلاحية الكتابة على الريبو، أو اعمل خروج وادخل بتوكن جديد.'; if (tab === 'inbox') render(); }
     else if (!silent) { inboxErr = 'تعذّر الاتصال بصندوق الرسائل.'; if (tab === 'inbox') render(); }
@@ -318,8 +332,8 @@ function viewInbox() {
     const last = ms[ms.length - 1]; const first = ms[0]; const un = ms.filter((m) => !m.read && !m.from_owner).length; const vid = first.vid;
     const name = ms.map((m) => m.name).find(Boolean) || 'زائر'; const contact = ms.map((m) => m.contact).find(Boolean) || '';
     const t = el('div', { class: 'thread' });
-    const head = el('div', { class: 'thread-head', role: 'button', tabindex: '0' }, un ? el('span', { class: 'dot' }) : null,
-      el('div', { class: 'who' }, el('b', { text: name }), el('small', { text: (contact ? contact + ' · ' : '') + (last.from_owner ? 'ردك: ' : '') + new Date(last.ts).toLocaleString('ar-EG') })), el('span', { class: 'muted', text: `${ms.length}` }));
+    const head = el('div', { class: 'thread-head', role: 'button', tabindex: '0' }, el('div', { class: 'avatar', text: (ms.map((m) => m.name).find(Boolean) || 'ز').trim().charAt(0) }),
+      el('div', { class: 'who' }, el('b', { text: name }), el('small', { text: (contact ? contact + ' · ' : '') + (last.from_owner ? 'ردك: ' : '') + new Date(last.ts).toLocaleString('ar-EG') })), un ? el('span', { class: 'dot' }) : el('span', { class: 'muted', text: `${ms.length}` }));
     const toggle = async () => {
       if (openThreads.has(vid)) openThreads.delete(vid); else openThreads.add(vid);
       if (openThreads.has(vid) && un) { try { await ib('/api/read', { method: 'POST', body: JSON.stringify({ vid }) }); ms.forEach((m) => { m.read = 1; }); unread = threads.flat().filter((m) => !m.read && !m.from_owner).length; updateBadge(); } catch (_) {} }
@@ -416,6 +430,7 @@ async function publish(btn, stepsUl, out, discardBtn) {
 
 // ---------------- shell ----------------
 const ICON = {
+  home: 'M4 11l8-7 8 7 M6 10v10h12V10 M10 20v-5h4v5',
   content: 'M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z M14 3v5h5 M9 13h6 M9 17h6',
   projects: 'M4 4h7v7H4z M13 4h7v7h-7z M4 13h7v7H4z M13 13h7v7h-7z',
   theme: 'M12 3s6 6.5 6 11a6 6 0 0 1-12 0c0-4.5 6-11 6-11z',
@@ -431,17 +446,24 @@ const svgIcon = (k) => {
   const p = document.createElementNS(NS, 'path'); p.setAttribute('d', ICON[k]); sv.append(p);
   return sv;
 };
-const TABS = [['content', 'المحتوى'], ['projects', 'المشاريع'], ['theme', 'الشكل'], ['images', 'الصور'], ['inbox', 'الرسائل'], ['publish', 'نشر']];
-function refreshBar() { const d = $('#dirty'); if (d) d.hidden = !dirty(); }
+const TABS = [['home', 'الرئيسية'], ['content', 'المحتوى'], ['projects', 'المشاريع'], ['theme', 'الشكل'], ['images', 'الصور'], ['inbox', 'الرسائل'], ['publish', 'نشر']];
+function refreshBar() {
+  const d = $('#dirty'); if (d) d.hidden = !dirty();
+  const has = $('#pubbar');
+  if (dirty() && tab !== 'publish' && !has && $('#app')) $('#app').append(pubBar());
+  else if (has && (!dirty() || tab === 'publish')) has.remove();
+}
+function pubBar() { return el('div', { class: 'pubbar', id: 'pubbar' }, el('span', { text: 'عندك تعديلات غير منشورة' }), el('button', { class: 'btn sm', type: 'button', onclick: () => go('publish') }, 'نشر')); }
 function render() {
   const app = $('#app'); const keep = window.scrollY;
-  const views = { content: viewContent, projects: viewProjects, theme: viewTheme, images: viewImages, inbox: viewInbox, publish: viewPublish };
+  const views = { home: viewHome, content: viewContent, projects: viewProjects, theme: viewTheme, images: viewImages, inbox: viewInbox, publish: viewPublish };
+  const title = (TABS.find((x) => x[0] === tab) || [])[1] || '';
   app.replaceChildren(
-    el('div', { class: 'top' }, el('h1', { text: 'لوحة التحكم' }), el('span', { class: 'dirty', id: 'dirty', text: 'تعديلات غير منشورة', hidden: !dirty() }),
-      el('a', { class: 'btn sm', href: '../', target: '_blank', rel: 'noopener', text: 'الموقع' }),
+    el('div', { class: 'top' }, el('div', { class: 'mark' }, svgIcon('content')), el('h1', {}, 'لوحة التحكم', el('small', { text: title })), el('span', { class: 'dirty', id: 'dirty', text: 'غير منشور', hidden: !dirty() }),
       el('button', { class: 'btn sm ghost', type: 'button', onclick: () => { if (!dirty() || confirm('فيه تعديلات غير منشورة. تسجيل الخروج؟ (هيتمسح التوكن من الجهاز ده)')) { forget(); location.reload(); } } }, 'خروج')),
     el('div', { class: 'wrap' }, views[tab]()),
-    el('nav', { class: 'tabs', role: 'tablist' }, TABS.map(([k, lb]) => el('button', { role: 'tab', 'aria-selected': String(k === tab), onclick: () => { tab = k; render(); window.scrollTo(0, 0); } }, el('b', {}, svgIcon(k)), lb, k === 'inbox' ? el('span', { class: 'badge', id: 'badge', text: String(unread), hidden: !unread }) : null))));
+    ...(dirty() && tab !== 'publish' ? [pubBar()] : []),
+    el('nav', { class: 'tabs', role: 'tablist' }, TABS.map(([k, lb]) => el('button', { role: 'tab', 'aria-selected': String(k === tab), onclick: () => go(k) }, el('b', {}, svgIcon(k)), lb, k === 'inbox' ? el('span', { class: 'badge', id: 'badge', text: String(unread), hidden: !unread }) : null))));
   if (keep && tab !== 'theme') window.scrollTo(0, keep);
 }
 window.addEventListener('beforeunload', (e) => { if (dirty()) { e.preventDefault(); e.returnValue = ''; } });
