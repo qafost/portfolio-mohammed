@@ -235,3 +235,4 @@ img { height: auto; } .photo-img, .project-visual img { height: 100%; }
   .splash-ring { display: none; } @keyframes splash-fade-out { to { opacity: 0; visibility: hidden; } } }
 
 .ver-pill { display: inline-flex; align-items: center; height: 28px; padding: 0 10px; border-radius: 999px; border: 1px solid var(--line); font-size: 12px; letter-spacing: .04em; color: var(--muted); white-space: nowrap; }
+.blog-card { text-decoration: none; color: inherit; transition: border-color .25s; } .blog-card:hover { border-color: var(--accent); }

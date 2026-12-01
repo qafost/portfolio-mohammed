@@ -145,6 +145,18 @@ const servicesSection = svcOn ? `    <section class="services section-wrap secti
 ${svcItems.map((s) => `        <article class="svc-card"><h3>${esc(s.name)}</h3><p>${esc(s.desc)}</p><div class="svc-foot"><span class="svc-price"><small>${esc(S.priceLabel || 'السعر')}</small> ${esc(String(s.price || '').trim() || S.priceOnRequest || 'حسب المشروع')}</span><a class="text-link" href="#contact">${esc(S.cta || 'اطلب عرض سعر')}</a></div></article>`).join('\n')}
       </div>
     </section>` : '';
+const blogSection = blogOn && posts.length ? `    <section class="blog-home section-wrap section-block" id="blog">
+      <div class="section-heading heading-row">
+        <div>
+          <p class="eyebrow">${esc(B.title || 'المدونة')}</p>
+          <h2>${esc(B.homeTitle1 || 'آخر')} <span class="muted-heading">${esc(B.homeTitle2 || 'المقالات.')}</span></h2>
+        </div>
+        <a class="text-link" href="blog/">${esc(B.allLabel || 'كل المقالات')}</a>
+      </div>
+      <div class="svc-grid">
+${posts.slice(0, 3).map((b) => `        <a class="svc-card blog-card" href="blog/${b.slug}/"><span class="svc-price"><small>${esc(b.date || '')}</small></span><h3>${esc(b.title)}</h3>${b.summary ? `<p>${esc(b.summary)}</p>` : ''}</a>`).join('\n')}
+      </div>
+    </section>` : '';
 const waMsg = encodeURIComponent(String(c.contact?.waMessage || '').slice(0, 400));
 const waFloat = waOk && c.contact?.waFloat !== false ? `<a class="wa-float" href="https://wa.me/${wa}${waMsg ? '?text=' + waMsg : ''}" target="_blank" rel="noopener noreferrer" aria-label="${attr(c.contact.waFloatLabel || 'واتساب')}"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-wa"/></svg><span>${esc(c.contact.waFloatLabel || 'واتساب')}</span></a>` : '';
 // Visible site version: content.site.version wins, else the VERSION file (the admin app can overwrite content without this key).
@@ -152,7 +164,7 @@ const fileVersion = fs.existsSync(path.join(ROOT, 'VERSION')) ? fs.readFileSync(
 ctx.site = { ...ctx.site, version: ctx.site?.version || fileVersion };
 ctx.contact.number = svcOn ? '05' : '04';
 const raw = {
-  servicesSection, langToggle: HAS_EN ? (EN ? '<a class="lang-toggle" href="../" hreflang="ar" lang="ar" aria-label="العربية">عربي</a>' : '<a class="lang-toggle" href="en/" hreflang="en" lang="en" aria-label="English">EN</a>') : '', blogFooter: blogOn ? `<p><a href="blog/">${esc(B.title || 'المدونة')}</a></p>` : '', blogNav: blogOn ? `<a class="nav-link" href="blog/">${esc(B.title || 'المدونة')}</a>` : '', servicesNav: svcOn ? `<a class="nav-link" href="#services">${esc(c.nav?.services || 'خدماتي')}</a>` : '', waFloat,
+  servicesSection, blogSection, langToggle: HAS_EN ? (EN ? '<a class="lang-toggle" href="../" hreflang="ar" lang="ar" aria-label="العربية">عربي</a>' : '<a class="lang-toggle" href="en/" hreflang="en" lang="en" aria-label="English">EN</a>') : '', blogFooter: blogOn ? `<p><a href="blog/">${esc(B.title || 'المدونة')}</a></p>` : '', blogNav: blogOn ? `<a class="nav-link" href="blog/">${esc(B.title || 'المدونة')}</a>` : '', servicesNav: svcOn ? `<a class="nav-link" href="#services">${esc(c.nav?.services || 'خدماتي')}</a>` : '', waFloat,
   projects: projectsHtml, skills: skillsHtml, filters: filtersHtml, social: socialHtml, fontUrl, themeCss,
   whatsappBtn: waOk ? `<a class="contact-email contact-wa" href="https://wa.me/${wa}" target="_blank" rel="noopener noreferrer">${esc(c.contact.whatsappLabel || 'واتساب')}${arrow}</a>` : '',
 };
