@@ -11,6 +11,8 @@
     "ALLOWED_ORIGINS": "https://qafost.github.io"
   },
   // D1 database for the messages. `wrangler deploy` creates it on first deploy if no id is given.
+  // Workers AI (free daily allowance). Used for the automatic first reply to visitors.
+  "ai": { "binding": "AI" },
   "d1_databases": [
     { "binding": "DB", "database_name": "portfolio-inbox" }
   ]

@@ -141,6 +141,8 @@
         if (!res.ok) throw new Error(String(res.status));
         contactForm.reset();
         if (formHint) formHint.textContent = contactForm.dataset.ok || 'تم الإرسال.';
+        // The automatic reply lands in the chat panel: open it so the visitor sees it.
+        setTimeout(() => { const f = document.getElementById('chat-fab'); if (f && f.getAttribute('aria-expanded') !== 'true') f.click(); }, 2500);
       } catch (_) {
         if (formHint) formHint.textContent = contactForm.dataset.err || 'تعذّر الإرسال.';
       } finally {
@@ -154,4 +156,14 @@
     if (!CONTACT_EMAIL) return;
     window.location.href = `mailto:${CONTACT_EMAIL}?subject=${subject}&body=${body}`;
   });
+  // Anonymous page-view count for the owner's dashboard (random browser id, no IP or personal data stored).
+  try {
+    if (workerUrl && !sessionStorage.getItem('pv-sent') && navigator.doNotTrack !== '1') {
+      sessionStorage.setItem('pv-sent', '1');
+      let id = localStorage.getItem('visitor-id');
+      if (!id) { id = crypto.randomUUID ? crypto.randomUUID() : String(Date.now()) + Math.random().toString(16).slice(2) + '0000000000000000'; localStorage.setItem('visitor-id', id); }
+      const w = window.innerWidth;
+      fetch(`${workerUrl}/api/visit`, { method: 'POST', keepalive: true, headers: { 'Content-Type': 'text/plain' }, body: JSON.stringify({ vid: id, ref: document.referrer || '', dev: w < 700 ? 'm' : w < 1100 ? 't' : 'd' }) }).catch(() => {});
+    }
+  } catch (_) { /* storage blocked */ }
 })();
