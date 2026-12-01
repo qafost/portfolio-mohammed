@@ -317,8 +317,7 @@
     "siteName": "Mohammed Khaled Portfolio"
   },
   "site": {
-    "url": "https://qafost.github.io/portfolio-mohammed/",
-    "version": "3.2.4"
+    "url": "https://qafost.github.io/portfolio-mohammed/"
   },
   "images": {
     "logo": "assets/IMAGES/٢٠٢٥٠٩٠٢_١٤٥٧٥٧.jpg",
@@ -425,7 +424,7 @@
       "onAccent": "#0f1a14"
     }
   },
-  "version": 26,
+  "version": 27,
   "chat": {
     "enabled": false,
     "title": "تحدث معي",
@@ -466,10 +465,17 @@
     ]
   },
   "blog": {
-    "items": [],
+    "items": [
+      {
+        "title": "جديد في أول مقال",
+        "date": "01-12-2026",
+        "slug": "https://www.tiktok.com/tiktoklite",
+        "summary": "Tiktok",
+        "body": "اهلا بيكم في مدونتي الخاص"
+      }
+    ],
     "enabled": true,
-    "title": "المدونة",
-    "intro": "",
-    "empty": "لسه مفيش مقالات. أول مقال جاي قريبًا."
+    "title": "ملحاظاتي",
+    "intro": "اهلا بك في مدونتي الخاص"
   }
 }
