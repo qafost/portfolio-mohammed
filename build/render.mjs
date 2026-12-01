@@ -33,6 +33,7 @@ const arrow = '<svg class="icon" aria-hidden="true" focusable="false"><use href=
 const gh = '<svg class="icon" aria-hidden="true" focusable="false"><use href="#i-github"/></svg>';
 const P = c.projects || {};
 
+const slugOf = (p, i) => (/^[a-z0-9-]{2,40}$/.test(String(p.slug || '')) ? p.slug : 'project-' + (i + 1));
 const projectsHtml = items.map((p, i) => {
   const shots = (p.shots || []).map(url).filter(Boolean).slice(0, 2);
   const phone = url(p.phone);
@@ -48,7 +49,8 @@ const projectsHtml = items.map((p, i) => {
   const ph = phone ? `<div class="pv-phone"><span class="phone-notch"></span><img src="${attr(phone)}" alt="" width="${+p.phoneW || 780}" height="${+p.phoneH || 1520}" loading="lazy" decoding="async"></div>` : '';
   const tag = href ? 'a' : 'div';
   const hrefAttr = href ? ` href="${attr(href)}" target="_blank" rel="noopener noreferrer"` : '';
-  const links = (demo ? `<a class="project-link" href="${attr(demo)}" target="_blank" rel="noopener noreferrer">${esc(P.siteLabel || 'الموقع')} ${arrow}</a>` : '')
+  const slug = slugOf(p, i);
+  const links = `<a class="project-link" href="p/${slug}/">${esc(P.detailLabel || 'التفاصيل')} ${arrow}</a>` + (demo ? `<a class="project-link" href="${attr(demo)}" target="_blank" rel="noopener noreferrer">${esc(P.siteLabel || 'الموقع')} ${arrow}</a>` : '')
     + (code ? `<a class="project-link project-link-quiet" href="${attr(code)}" target="_blank" rel="noopener noreferrer">${esc(P.codeLabel || 'الكود')} ${gh}</a>` : '');
   return `        <article class="project-card" data-technologies="${attr((p.tech || []).join(' '))}">
           <div class="pc-inner">
@@ -118,7 +120,27 @@ ctx.skills = { ...ctx.skills, count: pad(skills.length) };
 ctx.contact = { ...ctx.contact, hintShown: ctx.contact?.workerUrl ? (ctx.contact.hintWorker || '') : (ctx.contact?.hint || '') };
 ctx.chat = { ...ctx.chat, on: !!(ctx.contact?.workerUrl && ctx.chat?.enabled !== false) };
 ctx.site = { ...ctx.site, url: ctx.site?.url || '' };
+// ---- services section (hidden when disabled or empty)
+const S = c.services || {};
+const svcItems = (S.items || []).filter((s) => s && s.name);
+const svcOn = S.enabled !== false && svcItems.length > 0;
+const servicesSection = svcOn ? `    <section class="services section-wrap section-block" id="services">
+      <div class="section-heading heading-row">
+        <div>
+          <p class="eyebrow"><span class="section-number">04</span> ${esc(S.eyebrow)}</p>
+          <h2>${esc(S.title1)} <span class="muted-heading">${esc(S.title2)}</span></h2>
+        </div>
+        <p class="section-side-copy">${esc(S.side)}</p>
+      </div>
+      <div class="svc-grid">
+${svcItems.map((s) => `        <article class="svc-card"><h3>${esc(s.name)}</h3><p>${esc(s.desc)}</p><div class="svc-foot"><span class="svc-price"><small>${esc(S.priceLabel || 'السعر')}</small> ${esc(String(s.price || '').trim() || S.priceOnRequest || 'حسب المشروع')}</span><a class="text-link" href="#contact">${esc(S.cta || 'اطلب عرض سعر')}</a></div></article>`).join('\n')}
+      </div>
+    </section>` : '';
+const waMsg = encodeURIComponent(String(c.contact?.waMessage || '').slice(0, 400));
+const waFloat = waOk && c.contact?.waFloat !== false ? `<a class="wa-float" href="https://wa.me/${wa}${waMsg ? '?text=' + waMsg : ''}" target="_blank" rel="noopener noreferrer" aria-label="${attr(c.contact.waFloatLabel || 'واتساب')}"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-wa"/></svg><span>${esc(c.contact.waFloatLabel || 'واتساب')}</span></a>` : '';
+ctx.contact.number = svcOn ? '05' : '04';
 const raw = {
+  servicesSection, servicesNav: svcOn ? `<a class="nav-link" href="#services">${esc(c.nav?.services || 'خدماتي')}</a>` : '', waFloat,
   projects: projectsHtml, skills: skillsHtml, filters: filtersHtml, social: socialHtml, fontUrl, themeCss,
   whatsappBtn: waOk ? `<a class="contact-email contact-wa" href="https://wa.me/${wa}" target="_blank" rel="noopener noreferrer">${esc(c.contact.whatsappLabel || 'واتساب')}${arrow}</a>` : '',
 };
@@ -140,6 +162,45 @@ fs.rmSync(OUT, { recursive: true, force: true });
 fs.cpSync(path.join(ROOT, 'Client'), OUT, { recursive: true });
 fs.rmSync(path.join(OUT, 'index.html'), { force: true });
 fs.writeFileSync(path.join(OUT, 'index.html'), tpl);
+
+// ---- project detail pages: dist/p/<slug>/index.html (standalone, no site JS needed)
+const detailCss = `*{box-sizing:border-box;margin:0}body{font-family:var(--font-ar);background:var(--bg);color:var(--text);line-height:1.8;-webkit-font-smoothing:antialiased}
+a{color:inherit}.wrap{max-width:860px;margin:0 auto;padding:24px 20px 80px}
+.top{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:8px 0 28px}
+.back{display:inline-flex;align-items:center;gap:8px;text-decoration:none;border:1px solid var(--line);border-radius:999px;padding:10px 18px;font-size:15px}
+.brand-s{font-weight:500;text-decoration:none}
+.type{color:var(--muted);font-size:15px}h1{font-size:clamp(30px,6vw,52px);font-weight:500;line-height:1.25;margin:6px 0 16px}
+.lead{font-size:18px;color:var(--muted);max-width:60ch}
+.shots{display:grid;gap:14px;margin:32px 0}.shots img{width:100%;height:auto;border-radius:20px;border:1px solid var(--line);display:block}
+.blk{border-top:1px solid var(--line);padding:22px 0}.blk h2{font-size:15px;font-weight:500;color:var(--muted);margin-bottom:8px}.blk p{font-size:17px;max-width:65ch}
+.tags{display:flex;flex-wrap:wrap;gap:8px}.tags span{border:1px solid var(--line);border-radius:999px;padding:4px 14px;font-size:14px}
+.acts{display:flex;flex-wrap:wrap;gap:12px;margin-top:28px}.btn{display:inline-flex;align-items:center;min-height:48px;padding:0 24px;border-radius:999px;text-decoration:none;font-weight:500;border:1px solid var(--line)}
+.btn.p{background:var(--accent);color:var(--on-accent);border-color:var(--accent)}`;
+const detailPage = (p, i) => {
+  const shots = (p.shots || []).map(url).filter(Boolean).slice(0, 2);
+  const demo = url(p.demo), code = url(p.github);
+  const block = (label, text) => (String(text || '').trim() ? `<section class="blk"><h2>${esc(label)}</h2><p>${esc(text)}</p></section>` : '');
+  const title = `${p.name || ''} | ${c.brand?.name || ''}`;
+  const desc = String(p.desc || '').replace(/<[^>]+>/g, '').slice(0, 200);
+  return `<!doctype html>
+<html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>${esc(title)}</title><meta name="description" content="${attr(desc)}">
+<meta property="og:title" content="${attr(title)}"><meta property="og:description" content="${attr(desc)}">
+<link rel="stylesheet" href="${fontUrl}"><script>try{document.documentElement.dataset.theme=localStorage.getItem('portfolio-theme')==='dark'?'dark':'light'}catch(e){document.documentElement.dataset.theme='light'}</script>
+<style>${themeCss}${detailCss}</style></head><body><div class="wrap">
+<div class="top"><a class="back" href="../../#projects">&rarr; ${esc(P.backLabel || 'كل الأعمال')}</a><a class="brand-s" href="../../">${esc(c.brand?.name || '')}</a></div>
+<p class="type">${esc(p.type || '')}</p><h1>${esc(p.name || '')}</h1><p class="lead">${escRich(p.desc || '')}</p>
+<div class="shots">${shots.map((s) => `<img src="../../${attr(s)}" alt="${attr(p.name || '')}" loading="lazy">`).join('')}</div>
+${block(P.problemLabel || 'المشكلة', p.problem)}${block(P.roleLabel || 'اللي عملته', p.role)}${block(P.resultLabel || 'النتيجة', p.result)}
+${(p.tags || []).length ? `<section class="blk"><h2>${esc(P.techLabel || 'التقنيات')}</h2><div class="tags">${(p.tags || []).map((t) => `<span${/\+/.test(t) ? ' dir="ltr"' : ''}>${esc(t)}</span>`).join('')}</div></section>` : ''}
+<div class="acts">${demo ? `<a class="btn p" href="${attr(demo)}" target="_blank" rel="noopener noreferrer">${esc(P.siteLabel || 'الموقع')} &#8599;</a>` : ''}${code ? `<a class="btn" href="${attr(code)}" target="_blank" rel="noopener noreferrer">${esc(P.codeLabel || 'الكود')}</a>` : ''}<a class="btn" href="../../#contact">${esc(c.hero?.contactBtn || 'تواصل')}</a></div>
+</div></body></html>`;
+};
+for (const [i, p] of items.entries()) {
+  const dir = path.join(OUT, 'p', slugOf(p, i));
+  fs.mkdirSync(dir, { recursive: true });
+  fs.writeFileSync(path.join(dir, 'index.html'), detailPage(p, i));
+}
 const man = JSON.parse(fs.readFileSync(path.join(ROOT, 'Client/site.webmanifest'), 'utf8'));
 man.theme_color = c.theme.light.bg; man.background_color = c.theme.light.bg;
 man.name = `${c.brand.name} | ${c.brand.role}`; man.short_name = c.brand.name;

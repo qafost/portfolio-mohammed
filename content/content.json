@@ -26,7 +26,10 @@
         "phone": "",
         "phoneW": 780,
         "phoneH": 1520,
-        "visible": true
+        "visible": true,
+        "problem": "",
+        "role": "",
+        "result": ""
       },
       {
         "tech": [
@@ -54,7 +57,10 @@
         "phone": "assets/MEDIA/u-mx3wvaow-47x.webp",
         "phoneW": 314,
         "phoneH": 677,
-        "visible": true
+        "visible": true,
+        "problem": "",
+        "role": "",
+        "result": ""
       },
       {
         "tech": [
@@ -80,7 +86,10 @@
         "phone": "assets/MEDIA/u-mx3yx6c8-djo.webp",
         "phoneW": 312,
         "phoneH": 671,
-        "visible": true
+        "visible": true,
+        "problem": "",
+        "role": "",
+        "result": ""
       },
       {
         "tech": [
@@ -102,7 +111,10 @@
         "phone": "assets/MEDIA/p-eo-m.webp",
         "phoneW": 780,
         "phoneH": 1240,
-        "visible": true
+        "visible": true,
+        "problem": "",
+        "role": "",
+        "result": ""
       },
       {
         "tech": [
@@ -126,7 +138,10 @@
         "phone": "",
         "phoneW": 780,
         "phoneH": 1520,
-        "visible": true
+        "visible": true,
+        "problem": "",
+        "role": "",
+        "result": ""
       },
       {
         "tech": [
@@ -150,7 +165,10 @@
         "phone": "assets/MEDIA/p-maps-m.webp",
         "phoneW": 780,
         "phoneH": 1520,
-        "visible": true
+        "visible": true,
+        "problem": "",
+        "role": "",
+        "result": ""
       },
       {
         "tech": [
@@ -172,7 +190,10 @@
         "phone": "",
         "phoneW": 780,
         "phoneH": 1520,
-        "visible": true
+        "visible": true,
+        "problem": "",
+        "role": "",
+        "result": ""
       },
       {
         "tech": [
@@ -195,7 +216,10 @@
         "phone": "",
         "phoneW": 780,
         "phoneH": 1520,
-        "visible": true
+        "visible": true,
+        "problem": "",
+        "role": "",
+        "result": ""
       }
     ],
     "allLabel": "الكل",
@@ -235,7 +259,13 @@
     "projectWord": "مشروع",
     "siteLabel": "الموقع",
     "codeLabel": "الكود",
-    "previewAria": "معاينة"
+    "previewAria": "معاينة",
+    "detailLabel": "التفاصيل",
+    "backLabel": "كل الأعمال",
+    "problemLabel": "المشكلة",
+    "roleLabel": "اللي عملته",
+    "resultLabel": "النتيجة",
+    "techLabel": "التقنيات"
   },
   "skills": {
     "items": [
@@ -320,7 +350,8 @@
     "about": "عني",
     "skills": "أدواتي",
     "projects": "أعمالي",
-    "contact": "تواصل"
+    "contact": "تواصل",
+    "services": "خدماتي"
   },
   "ui": {
     "skip": "انتقل إلى المحتوى",
@@ -369,7 +400,10 @@
     "workerUrl": "https://portfolio-inbox.qavento-ltd.workers.dev",
     "okMsg": "وصلتني رسالتك، شكرًا. سيرد عليك المساعد الآلي في المحادثة الآن، وأرد أنا بنفسي قريبًا.",
     "errMsg": "تعذّر الإرسال الآن. جرّب مرة أخرى أو راسلني على البريد.",
-    "hintWorker": "رسالتك تصلني مباشرة وسأرد عليك."
+    "hintWorker": "رسالتك تصلني مباشرة وسأرد عليك.",
+    "waFloat": true,
+    "waFloatLabel": "واتساب",
+    "waMessage": "السلام عليكم، شفت البورتفوليو بتاعك وحابب أتكلم معاك بخصوص مشروع."
   },
   "theme": {
     "font": "IBM Plex Sans Arabic",
@@ -402,5 +436,32 @@
     "closeAria": "إغلاق",
     "error": "تعذّر الإرسال، جرّب مرة أخرى.",
     "replyLabel": "محمد"
+  },
+  "services": {
+    "enabled": true,
+    "eyebrow": "خدماتي",
+    "title1": "إيه اللي",
+    "title2": "أقدر أعمله.",
+    "side": "الأسعار تقريبية وبتتحدد بعد ما نتكلم عن التفاصيل.",
+    "priceLabel": "السعر",
+    "priceOnRequest": "حسب المشروع",
+    "cta": "اطلب عرض سعر",
+    "items": [
+      {
+        "name": "موقع تعريفي أو بورتفوليو",
+        "desc": "صفحة أو أكتر بتعرّف بيك أو بنشاطك، سريعة ومتجاوبة مع الموبايل.",
+        "price": ""
+      },
+      {
+        "name": "واجهة متجر إلكتروني",
+        "desc": "تصميم وتنفيذ واجهة المتجر: المنتجات والتصفية والسلة.",
+        "price": ""
+      },
+      {
+        "name": "تعديل وتحسين موقع قائم",
+        "desc": "إصلاح مشاكل التصميم والسرعة وتحسين التجربة على الموبايل.",
+        "price": ""
+      }
+    ]
   }
 }

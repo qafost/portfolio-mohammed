@@ -188,3 +188,19 @@ img { height: auto; } .photo-img, .project-visual img { height: 100%; }
   .has-cursor input, .has-cursor textarea { cursor: text; }
 }
 @media (prefers-reduced-motion: reduce) { .cur-ring { transition: opacity .2s; } }
+
+/* WhatsApp floating button: opposite corner from the chat button */
+.wa-float { position: fixed; z-index: 59; inset-inline-start: 16px; bottom: calc(84px + env(safe-area-inset-bottom, 0px)); height: 52px; min-width: 52px; padding: 0 18px; border-radius: 26px; background: #1f9d55; color: #fff; display: inline-flex; align-items: center; justify-content: center; gap: 8px; text-decoration: none; font-weight: 500; font-size: 15px; box-shadow: 0 8px 24px rgba(0,0,0,.22); }
+.wa-float .icon { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; flex: 0 0 auto; }
+@media (max-width: 760px) { .wa-float { padding: 0; width: 52px; } .wa-float span { display: none; } }
+@media (min-width: 761px) { .wa-float { bottom: 24px; inset-inline-start: 24px; } }
+.wa-float:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
+
+/* Services */
+.svc-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-top: 8px; }
+@media (max-width: 900px) { .svc-grid { grid-template-columns: 1fr; } }
+.svc-card { border: 1px solid var(--line); border-radius: 24px; padding: 24px; display: flex; flex-direction: column; gap: 12px; background: var(--bg-2); }
+.svc-card h3 { font-size: 20px; font-weight: 500; }
+.svc-card p { color: var(--muted); font-size: 15px; flex: 1; }
+.svc-foot { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; border-top: 1px solid var(--line); padding-top: 14px; }
+.svc-price { font-weight: 500; } .svc-price small { color: var(--muted); font-weight: 400; margin-inline-end: 4px; }
