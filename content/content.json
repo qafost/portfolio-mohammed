@@ -69,7 +69,7 @@
           "JavaScript",
           "Node.js"
         ],
-        "demo": "https://odin-games.vercel.app",
+        "demo": "https://qafost.github.io/odin--games/",
         "github": "https://github.com/qafost/odin--games",
         "badge": "لقطة من الموقع المنشور",
         "host": "odin-games.vercel.app",
@@ -390,7 +390,7 @@
       "onAccent": "#0f1a14"
     }
   },
-  "version": 16,
+  "version": 17,
   "chat": {
     "enabled": true,
     "title": "تحدث معي",
