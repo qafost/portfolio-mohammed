@@ -61,7 +61,7 @@
           "ts",
           "js"
         ],
-        "name": "منصة المدرب الذكي",
+        "name": "منصة المدرب الذكي ODIN",
         "type": "واجهة عربية وذكاء اصطناعي",
         "desc": "صفحة هبوط وصفحة دردشة، مع رفع صورة لاستخراج النص منها (OCR) وتحليله عبر خدمة Ollama.",
         "tags": [
@@ -74,12 +74,12 @@
         "badge": "لقطة من الموقع المنشور",
         "host": "odin-games.vercel.app",
         "shots": [
-          "assets/MEDIA/p-odin-1.webp",
+          "assets/MEDIA/u-mx3yx0hr-91k.webp",
           "assets/MEDIA/p-odin-2.webp"
         ],
-        "phone": "assets/MEDIA/p-odin-m.webp",
-        "phoneW": 780,
-        "phoneH": 1520,
+        "phone": "assets/MEDIA/u-mx3yx6c8-djo.webp",
+        "phoneW": 312,
+        "phoneH": 671,
         "visible": true
       },
       {
@@ -390,7 +390,7 @@
       "onAccent": "#0f1a14"
     }
   },
-  "version": 15,
+  "version": 16,
   "chat": {
     "enabled": true,
     "title": "تحدث معي",
