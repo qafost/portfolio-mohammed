@@ -19,7 +19,7 @@ jobs:
     runs-on: ubuntu-latest
     environment:
       name: github-pages
-      url: ${{ steps.deployment_retry.outputs.page_url || steps.deployment.outputs.page_url }}
+      url: ${{ steps.deployment_retry2.outputs.page_url || steps.deployment_retry.outputs.page_url || steps.deployment.outputs.page_url }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -31,10 +31,23 @@ jobs:
       - uses: actions/upload-pages-artifact@v3
         with:
           path: dist
+      # GitHub sometimes cannot see the just-uploaded artifact for a few seconds ("No artifacts named github-pages").
+      # Wait a little, then try the deploy up to 3 times with growing pauses.
+      - name: Wait for the artifact to be visible
+        run: sleep 15
       - id: deployment
         uses: actions/deploy-pages@v4
         continue-on-error: true
-      - name: Retry deploy once if the first attempt failed (GitHub-side flake)
+      - name: Wait before retry 1
         if: steps.deployment.outcome == 'failure'
-        id: deployment_retry
+        run: sleep 30
+      - id: deployment_retry
+        if: steps.deployment.outcome == 'failure'
+        uses: actions/deploy-pages@v4
+        continue-on-error: true
+      - name: Wait before retry 2
+        if: steps.deployment.outcome == 'failure' && steps.deployment_retry.outcome == 'failure'
+        run: sleep 60
+      - id: deployment_retry2
+        if: steps.deployment.outcome == 'failure' && steps.deployment_retry.outcome == 'failure'
         uses: actions/deploy-pages@v4
