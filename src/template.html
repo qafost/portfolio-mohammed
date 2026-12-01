@@ -39,7 +39,7 @@
   <link href="{{{fontUrl}}}" rel="stylesheet">
 
   <!-- Theme: set before first paint so the page never flashes the wrong mode -->
-  <script>try{if(sessionStorage.getItem("splash-seen"))document.documentElement.classList.add("no-splash");else sessionStorage.setItem("splash-seen","1")}catch(e){}</script>
+  <script>/* splash plays on every fresh load; skipped only when the page is restored from the back/forward cache */addEventListener("pageshow",function(e){if(e.persisted)document.documentElement.classList.add("no-splash")})</script>
 <script>
     try {
       document.documentElement.dataset.theme = localStorage.getItem('portfolio-theme') === 'dark' ? 'dark' : 'light';

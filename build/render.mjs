@@ -170,6 +170,8 @@ tpl = tpl.replace(/\{\{([\w.]+)\}\}/g, (_, k) => {
 if (/\{\{|\}\}/.test(tpl)) throw new Error('unresolved placeholder left in template');
 
 // ---- write dist
+const BUST = Date.now().toString(36);
+tpl = tpl.replace(/(assets\/(?:STYLING|APPS)\/[\w.-]+\.(?:css|js))/g, `$1?v=${BUST}`);
 if (EN) {
   tpl = tpl.replace('<html lang="ar" dir="rtl">', HTML_TAG).replace('أنا <b>', "I'm <b>").replace('</b>،', '</b>,').replace('aria-label="تفعيل الوضع الليلي"', 'aria-label="Toggle dark mode"').replace('aria-label="العودة إلى الأعلى"', 'aria-label="Back to top"').replace('aria-label="خلفية"', 'aria-label="Background"').replace(/(["'(])(assets\/|site\.webmanifest)/g, '$1../$2');
   fs.rmSync(OUT, { recursive: true, force: true }); fs.mkdirSync(OUT, { recursive: true });
