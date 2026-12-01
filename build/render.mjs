@@ -147,6 +147,9 @@ ${svcItems.map((s) => `        <article class="svc-card"><h3>${esc(s.name)}</h3>
     </section>` : '';
 const waMsg = encodeURIComponent(String(c.contact?.waMessage || '').slice(0, 400));
 const waFloat = waOk && c.contact?.waFloat !== false ? `<a class="wa-float" href="https://wa.me/${wa}${waMsg ? '?text=' + waMsg : ''}" target="_blank" rel="noopener noreferrer" aria-label="${attr(c.contact.waFloatLabel || 'واتساب')}"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-wa"/></svg><span>${esc(c.contact.waFloatLabel || 'واتساب')}</span></a>` : '';
+// Visible site version: content.site.version wins, else the VERSION file (the admin app can overwrite content without this key).
+const fileVersion = fs.existsSync(path.join(ROOT, 'VERSION')) ? fs.readFileSync(path.join(ROOT, 'VERSION'), 'utf8').trim() : '';
+ctx.site = { ...ctx.site, version: ctx.site?.version || fileVersion };
 ctx.contact.number = svcOn ? '05' : '04';
 const raw = {
   servicesSection, langToggle: HAS_EN ? (EN ? '<a class="lang-toggle" href="../" hreflang="ar" lang="ar" aria-label="العربية">عربي</a>' : '<a class="lang-toggle" href="en/" hreflang="en" lang="en" aria-label="English">EN</a>') : '', blogNav: blogOn ? `<a class="nav-link" href="blog/">${esc(B.title || 'المدونة')}</a>` : '', servicesNav: svcOn ? `<a class="nav-link" href="#services">${esc(c.nav?.services || 'خدماتي')}</a>` : '', waFloat,

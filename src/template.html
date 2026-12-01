@@ -416,7 +416,7 @@
     </a>
 
     <p>{{footer.tagline}}</p>
-    <p class="site-version" dir="ltr">v{{site.version}}</p>
+    {{#if site.version}}<p class="site-version" dir="ltr">v{{site.version}}</p>{{/if}}
 
     {{#if availability.enabled}}<a class="availability footer-availability" href="mailto:{{contact.email}}">
       <span class="availability-dot" aria-hidden="true"></span>
