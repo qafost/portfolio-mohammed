@@ -39,7 +39,8 @@
   <link href="{{{fontUrl}}}" rel="stylesheet">
 
   <!-- Theme: set before first paint so the page never flashes the wrong mode -->
-  <script>
+  <script>try{if(sessionStorage.getItem("splash-seen"))document.documentElement.classList.add("no-splash");else sessionStorage.setItem("splash-seen","1")}catch(e){}</script>
+<script>
     try {
       document.documentElement.dataset.theme = localStorage.getItem('portfolio-theme') === 'dark' ? 'dark' : 'light';
     } catch (error) {
@@ -59,6 +60,15 @@
 </head>
 
 <body>
+  <div class="splash" id="splash" aria-hidden="true">
+    <div class="splash-core">
+      <span class="splash-ring"></span><span class="splash-ring splash-ring-2"></span>
+      <img class="splash-logo" src="{{images.logo}}" alt="" width="96" height="96">
+      <span class="splash-name">{{brand.name}}</span>
+      <span class="splash-role">{{brand.role}}</span>
+      <span class="splash-bar"></span>
+    </div>
+  </div>
 
   <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
   <defs>
@@ -406,6 +416,7 @@
     </a>
 
     <p>{{footer.tagline}}</p>
+    <p class="site-version" dir="ltr">v{{site.version}}</p>
 
     {{#if availability.enabled}}<a class="availability footer-availability" href="mailto:{{contact.email}}">
       <span class="availability-dot" aria-hidden="true"></span>
