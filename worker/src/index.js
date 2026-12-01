@@ -100,7 +100,22 @@ async function isOwner(request, env, db, ipKey) {
   return 'no';
 }
 
+// Instant phone push through ntfy (free, open source). The topic is a Worker secret,
+// never in the repo: it is handed to the owner's app by GET /api/push (owner token only).
+async function pushNtfy(env, row) {
+  const topic = String(env.NTFY_TOPIC || '').trim();
+  if (!topic) return;
+  const server = String(env.NTFY_SERVER || 'https://ntfy.sh').replace(/\/+$/, '');
+  const who = String(row.name || '').trim() || 'زائر';
+  try {
+    await fetch(server + '/' + encodeURIComponent(topic) +
+      '?title=' + encodeURIComponent('رسالة جديدة من ' + who) + '&priority=high&tags=speech_balloon',
+      { method: 'POST', headers: { 'Content-Type': 'text/plain; charset=utf-8' }, body: String(row.body || '') });
+  } catch (_) { /* push is best effort */ }
+}
+
 async function notify(env, row) {
+  await pushNtfy(env, row);
   if (!env.RESEND_API_KEY || !env.NOTIFY_EMAIL || !env.FROM_EMAIL) return;
   try {
     await fetch('https://api.resend.com/emails', {
@@ -174,6 +189,9 @@ export default {
 
       if (url.pathname === '/api/ping') return json({ ok: true }, 200, cors.headers);
 
+      if (url.pathname === '/api/push' && request.method === 'GET') {
+        return json({ topic: String(env.NTFY_TOPIC || ''), server: String(env.NTFY_SERVER || 'https://ntfy.sh') }, 200, cors.headers);
+      }
       if (url.pathname === '/api/messages' && request.method === 'GET') {
         const { results } = await db.prepare('SELECT id, vid, name, contact, body, ts, read, from_owner FROM messages ORDER BY ts DESC LIMIT 500').all();
         const unread = results.filter((r) => !r.read && !r.from_owner).length;
