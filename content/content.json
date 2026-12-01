@@ -424,7 +424,7 @@
       "onAccent": "#0f1a14"
     }
   },
-  "version": 24,
+  "version": 25,
   "chat": {
     "enabled": false,
     "title": "تحدث معي",
@@ -466,6 +466,7 @@
   },
   "blog": {
     "items": [],
-    "enabled": true
+    "enabled": true,
+    "title": "ملحاظاتي"
   }
 }
