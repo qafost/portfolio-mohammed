@@ -424,7 +424,7 @@
       "onAccent": "#0f1a14"
     }
   },
-  "version": 27,
+  "version": 28,
   "chat": {
     "enabled": false,
     "title": "تحدث معي",
@@ -469,7 +469,7 @@
       {
         "title": "جديد في أول مقال",
         "date": "01-12-2026",
-        "slug": "https://www.tiktok.com/tiktoklite",
+        "slug": "my-first-post",
         "summary": "Tiktok",
         "body": "اهلا بيكم في مدونتي الخاص"
       }
