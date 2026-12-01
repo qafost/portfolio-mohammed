@@ -20,8 +20,10 @@
     root.dataset.theme = nextTheme;
     if (themeButton) {
       const lightModeIsActive = nextTheme === 'light';
-      themeButton.setAttribute('aria-label', lightModeIsActive ? 'تفعيل الوضع الليلي' : 'تفعيل الوضع النهاري');
-      themeButton.title = lightModeIsActive ? 'تفعيل الوضع الليلي' : 'تفعيل الوضع النهاري';
+      const enUi = document.documentElement.lang === 'en';
+      const themeLabel = enUi ? (lightModeIsActive ? 'Switch to dark mode' : 'Switch to light mode') : (lightModeIsActive ? 'تفعيل الوضع الليلي' : 'تفعيل الوضع النهاري');
+      themeButton.setAttribute('aria-label', themeLabel);
+      themeButton.title = themeLabel;
     }
     const themeColor = (getComputedStyle(root).getPropertyValue('--bg') || '').trim() || (nextTheme === 'light' ? '#f4f1ea' : '#121311');
     document.querySelectorAll('meta[name="theme-color"]').forEach((meta) => { meta.content = themeColor; });

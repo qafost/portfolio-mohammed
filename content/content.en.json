@@ -1,0 +1,467 @@
+{
+  "projects": {
+    "items": [
+      {
+        "tech": [
+          "html",
+          "css",
+          "js"
+        ],
+        "name": "E-Commerce Jolt",
+        "type": "Online store front end",
+        "desc": "A responsive online store front end with clear navigation, showing products neatly on every device.",
+        "tags": [
+          "HTML",
+          "CSS",
+          "JavaScript"
+        ],
+        "demo": "https://qafost.github.io/E-commerce-Jolt/",
+        "github": "https://github.com/qafost/E-commerce-Jolt",
+        "badge": "Screenshot of the published site",
+        "host": "qafost.github.io/E-commerce-Jolt",
+        "shots": [
+          "assets/MEDIA/p-jolt-1.webp",
+          "assets/MEDIA/p-jolt-2.webp"
+        ],
+        "phone": "",
+        "phoneW": 780,
+        "phoneH": 1520,
+        "visible": true,
+        "problem": "",
+        "role": "",
+        "result": ""
+      },
+      {
+        "tech": [
+          "html",
+          "css",
+          "js"
+        ],
+        "name": "Ibn Ayoub Gifts Store",
+        "type": "Gifts and art store",
+        "desc": "An online store for gifts and art pieces, with Supabase sign-in, a shopping cart, an admin dashboard and a responsive design.",
+        "tags": [
+          "HTML",
+          "CSS",
+          "JavaScript",
+          "Supabase"
+        ],
+        "demo": "https://ibn-ayounb.pages.dev/",
+        "github": "https://github.com/qafost/Ibn-Ayoub-E-commerce",
+        "badge": "Screenshot of the published site",
+        "host": "qafost.github.io/Ibn-Ayoub-E-commerce",
+        "shots": [
+          "assets/MEDIA/u-mx3wv4x0-qu6.webp",
+          "assets/MEDIA/u-mx3wv8e8-fqd.webp"
+        ],
+        "phone": "assets/MEDIA/u-mx3wvaow-47x.webp",
+        "phoneW": 314,
+        "phoneH": 677,
+        "visible": true,
+        "problem": "",
+        "role": "",
+        "result": ""
+      },
+      {
+        "tech": [
+          "ts",
+          "js"
+        ],
+        "name": "ODIN Smart Coach Platform",
+        "type": "Arabic interface and AI",
+        "desc": "A landing page and a chat page, with image upload to extract text (OCR) and analyze it through an Ollama service.",
+        "tags": [
+          "TypeScript",
+          "JavaScript",
+          "Node.js"
+        ],
+        "demo": "https://qafost.github.io/odin--games/",
+        "github": "https://github.com/qafost/odin--games",
+        "badge": "Screenshot of the published site",
+        "host": "odin-games.vercel.app",
+        "shots": [
+          "assets/MEDIA/u-mx3yx0hr-91k.webp",
+          "assets/MEDIA/p-odin-2.webp"
+        ],
+        "phone": "assets/MEDIA/u-mx3yx6c8-djo.webp",
+        "phoneW": 312,
+        "phoneH": 671,
+        "visible": true,
+        "problem": "",
+        "role": "",
+        "result": ""
+      },
+      {
+        "tech": [
+          "ts"
+        ],
+        "name": "Eslam Okasha Project",
+        "type": "Store and dashboard",
+        "desc": "A store front end and dashboard for the Eslam Okasha project, written in TypeScript.",
+        "tags": [
+          "TypeScript"
+        ],
+        "demo": "https://eslam-okasha.vercel.app",
+        "github": "https://github.com/qafost/Project-EO",
+        "badge": "Screenshot of the published site",
+        "host": "eslam-okasha.vercel.app",
+        "shots": [
+          "assets/MEDIA/p-eo-1.webp"
+        ],
+        "phone": "assets/MEDIA/p-eo-m.webp",
+        "phoneW": 780,
+        "phoneH": 1240,
+        "visible": true,
+        "problem": "",
+        "role": "",
+        "result": ""
+      },
+      {
+        "tech": [
+          "ts"
+        ],
+        "name": "Sglha",
+        "type": "Notes app",
+        "desc": "An AI notes platform: send a message on WhatsApp and it becomes a structured note.",
+        "tags": [
+          "TypeScript",
+          "React",
+          "AI"
+        ],
+        "demo": "",
+        "github": "https://github.com/qafost/Sglha",
+        "badge": "Code structure (no UI)",
+        "host": "src/",
+        "shots": [
+          "assets/MEDIA/p-sglha-1.webp"
+        ],
+        "phone": "",
+        "phoneW": 780,
+        "phoneH": 1520,
+        "visible": true,
+        "problem": "",
+        "role": "",
+        "result": ""
+      },
+      {
+        "tech": [
+          "html",
+          "css",
+          "js"
+        ],
+        "name": "Eslam Okasha Office",
+        "type": "Informational website",
+        "desc": "A simple informational site for a wholesale office, showing its status, hours and contact links. The code includes a small chat that answers customer questions.",
+        "tags": [
+          "HTML",
+          "CSS",
+          "JavaScript"
+        ],
+        "demo": "",
+        "github": "https://github.com/qafost/eslam-okasha-maps",
+        "badge": "Screenshot of the project running locally",
+        "host": "",
+        "shots": [],
+        "phone": "assets/MEDIA/p-maps-m.webp",
+        "phoneW": 780,
+        "phoneH": 1520,
+        "visible": true,
+        "problem": "",
+        "role": "",
+        "result": ""
+      },
+      {
+        "tech": [
+          "cpp"
+        ],
+        "name": "Nujz",
+        "type": "Educational programming language",
+        "desc": "An educational programming language built in <span dir=\"ltr\">C++</span>, based on \"emotional programming\", where variables have feelings.",
+        "tags": [
+          "C++"
+        ],
+        "demo": "",
+        "github": "https://github.com/qafost/compiler-nujz",
+        "badge": "Terminal output",
+        "host": "terminal",
+        "shots": [
+          "assets/MEDIA/p-nujz-1.webp"
+        ],
+        "phone": "",
+        "phoneW": 780,
+        "phoneH": 1520,
+        "visible": true,
+        "problem": "",
+        "role": "",
+        "result": ""
+      },
+      {
+        "tech": [
+          "python"
+        ],
+        "name": "qavento-AI",
+        "type": "Chat model",
+        "desc": "A Python project that builds a chat model and trains it on the text in the data file. Made for Linux.",
+        "tags": [
+          "Python",
+          "AI"
+        ],
+        "demo": "",
+        "github": "https://github.com/qafost/qavento-AI",
+        "badge": "Terminal screen",
+        "host": "terminal",
+        "shots": [
+          "assets/MEDIA/p-qav-1.webp"
+        ],
+        "phone": "",
+        "phoneW": 780,
+        "phoneH": 1520,
+        "visible": true,
+        "problem": "",
+        "role": "",
+        "result": ""
+      }
+    ],
+    "allLabel": "All",
+    "filters": [
+      {
+        "key": "html",
+        "label": "HTML"
+      },
+      {
+        "key": "css",
+        "label": "CSS"
+      },
+      {
+        "key": "js",
+        "label": "JavaScript"
+      },
+      {
+        "key": "ts",
+        "label": "TypeScript"
+      },
+      {
+        "key": "python",
+        "label": "Python"
+      },
+      {
+        "key": "cpp",
+        "label": "C++"
+      }
+    ],
+    "eyebrow": "My work",
+    "title1": "Projects",
+    "title2": "I built myself.",
+    "counterLabel": "projects",
+    "filterAria": "Filter projects",
+    "nextEyebrow": "Your next project",
+    "nextTitle": "Got an idea? Let's start with it.",
+    "projectWord": "Project",
+    "siteLabel": "Live site",
+    "codeLabel": "Code",
+    "previewAria": "Preview",
+    "detailLabel": "Details",
+    "backLabel": "All work",
+    "problemLabel": "The problem",
+    "roleLabel": "What I did",
+    "resultLabel": "The result",
+    "techLabel": "Tech"
+  },
+  "skills": {
+    "items": [
+      {
+        "icon": "i-code",
+        "name": "HTML5",
+        "desc": "Building clean, well-structured pages"
+      },
+      {
+        "icon": "i-layers",
+        "name": "CSS3",
+        "desc": "Layouts that adapt to the screen size"
+      },
+      {
+        "icon": "i-braces",
+        "name": "JavaScript",
+        "desc": "Adding interaction and motion to the page"
+      },
+      {
+        "icon": "i-devices",
+        "name": "Responsive",
+        "desc": "Sites that work on phone, tablet and desktop"
+      },
+      {
+        "icon": "i-git",
+        "name": "Git & GitHub",
+        "desc": "Saving code and organizing work"
+      },
+      {
+        "icon": "i-pen",
+        "name": "UI / UX",
+        "desc": "Simple, comfortable interfaces"
+      }
+    ],
+    "eyebrow": "What I use",
+    "title1": "My tools",
+    "title2": "at work.",
+    "side": "These are the tools I rely on to build websites.",
+    "note": "And I keep learning."
+  },
+  "social": {
+    "github": "https://github.com/qafost",
+    "linkedin": "https://www.linkedin.com/in/qafost"
+  },
+  "seo": {
+    "title": "Mohammed Khaled | Front-end Developer",
+    "description": "Portfolio of Mohammed Khaled, a front-end developer. I build clear, easy-to-use websites that work on every device.",
+    "ogDescription": "Front-end developer. I build simple, clear websites that work on every device.",
+    "siteName": "Mohammed Khaled Portfolio"
+  },
+  "site": {
+    "url": "https://qafost.github.io/portfolio-mohammed/"
+  },
+  "images": {
+    "logo": "assets/IMAGES/٢٠٢٥٠٩٠٢_١٤٥٧٥٧.jpg",
+    "portrait": "assets/IMAGES/u-mx4p5lel-td7.webp",
+    "portraitAlt": "Portrait of Mohammed Khaled",
+    "logoAlt": "Mohammed Khaled logo",
+    "portraitW": 1600,
+    "portraitH": 1781
+  },
+  "brand": {
+    "homeAria": "Mohammed Khaled, home",
+    "nameEn": "Mohammed Khaled",
+    "role": "Front-end Developer",
+    "name": "Mohammed Khaled"
+  },
+  "hero": {
+    "contactBtn": "Contact me",
+    "projectsBtn": "See my work",
+    "line1": "I build simple,",
+    "line2": "clear websites",
+    "line3": "that are a joy to use.",
+    "description": "I turn designs into easy-to-use websites that work well on phone, tablet and desktop."
+  },
+  "footer": {
+    "tagline": "Designed and built by Mohammed Khaled.",
+    "emailLabel": "Email"
+  },
+  "nav": {
+    "home": "Home",
+    "about": "About",
+    "skills": "Tools",
+    "projects": "Work",
+    "contact": "Contact",
+    "services": "Services"
+  },
+  "ui": {
+    "skip": "Skip to content",
+    "navAria": "Main navigation",
+    "tabAria": "Quick navigation"
+  },
+  "availability": {
+    "enabled": true,
+    "short": "Available for work",
+    "long": "Available for work. Taking new projects"
+  },
+  "about": {
+    "eyebrow": "About me",
+    "title1": "I care about details,",
+    "title2": "because they make the difference.",
+    "lead": "I like a site to be clear, fast and comfortable to use.",
+    "copy": "I turn ideas and designs into complete web pages, and I pay attention to the small details that improve the experience. I learn every day, and I like working with people who want to build good digital products.",
+    "link": "Share your idea",
+    "stat1": "Projects shown",
+    "stat2": "Tools I work with",
+    "stat3": "Learning and improving with every project."
+  },
+  "bands": {
+    "deskAlt": "A laptop next to a plant on a desk",
+    "deskAria": "Work atmosphere",
+    "eyebrow": "How I like to work",
+    "quote1": "A calm space, tidy details,\nand clear code.",
+    "quote2": "Learning every day,\nbuilding quietly.",
+    "leafAlt": "Close-up of a green leaf"
+  },
+  "contact": {
+    "eyebrow": "Contact me",
+    "title1": "Let's talk about",
+    "title2": "your idea.",
+    "text": "Tell me about your project or any question you have, and I'll be glad to get in touch.",
+    "email": "qafost@gmail.com",
+    "labelName": "Name",
+    "phName": "Your name",
+    "labelEmail": "Email",
+    "labelMessage": "Message",
+    "phMessage": "Write your message here...",
+    "submit": "Send message",
+    "hint": "Your mail app will open to send the message.",
+    "whatsapp": "201122499841",
+    "whatsappLabel": "Contact on WhatsApp",
+    "workerUrl": "https://portfolio-inbox.qavento-ltd.workers.dev",
+    "okMsg": "Got your message, thanks. The automatic assistant will reply in the chat now, and I'll answer myself soon.",
+    "errMsg": "Couldn't send right now. Try again or email me.",
+    "hintWorker": "Your message reaches me directly and I will reply.",
+    "waFloat": true,
+    "waFloatLabel": "WhatsApp",
+    "waMessage": "Hello, I saw your portfolio and I'd like to talk to you about a project."
+  },
+  "theme": {
+    "font": "IBM Plex Sans Arabic",
+    "light": {
+      "bg": "#f4f1ea",
+      "bg2": "#ebe7dd",
+      "text": "#161815",
+      "muted": "#5d6159",
+      "accent": "#2c5a45",
+      "onAccent": "#f4f1ea"
+    },
+    "dark": {
+      "bg": "#121311",
+      "bg2": "#1a1c19",
+      "text": "#efede6",
+      "muted": "#a3a69d",
+      "accent": "#a6d6bb",
+      "onAccent": "#0f1a14"
+    }
+  },
+  "version": 18,
+  "chat": {
+    "enabled": true,
+    "title": "Chat with me",
+    "sub": "Write your message and I'll reply here",
+    "placeholder": "Write your message...",
+    "send": "Send",
+    "nameLabel": "Your name (optional)",
+    "openAria": "Open chat",
+    "closeAria": "Close",
+    "error": "Couldn't send, try again.",
+    "replyLabel": "Mohammed"
+  },
+  "services": {
+    "enabled": true,
+    "eyebrow": "Services",
+    "title1": "What I",
+    "title2": "can do.",
+    "side": "Prices are approximate and set after we talk through the details.",
+    "priceLabel": "Price",
+    "priceOnRequest": "Depends on the project",
+    "cta": "Request a quote",
+    "items": [
+      {
+        "name": "Informational site or portfolio",
+        "desc": "One or more pages that introduce you or your business, fast and mobile friendly.",
+        "price": ""
+      },
+      {
+        "name": "Online store front end",
+        "desc": "Design and build of the store front: products, filtering and cart.",
+        "price": ""
+      },
+      {
+        "name": "Fix and improve an existing site",
+        "desc": "Fixing design and speed problems and improving the mobile experience.",
+        "price": ""
+      }
+    ]
+  }
+}

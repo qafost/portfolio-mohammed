@@ -5,8 +5,12 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-const OUT = path.join(ROOT, process.env.OUT_DIR || 'dist');
-const c = JSON.parse(fs.readFileSync(path.join(ROOT, process.env.CONTENT_FILE || 'content/content.json'), 'utf8'));
+const EN = process.env.SITE_LANG === 'en';
+const OUT = path.join(ROOT, process.env.OUT_DIR || (EN ? 'dist/en' : 'dist'));
+const UP = EN ? '../' : '';
+const HTML_TAG = EN ? '<html lang="en" dir="ltr">' : '<html lang="ar" dir="rtl">';
+const c = JSON.parse(fs.readFileSync(path.join(ROOT, process.env.CONTENT_FILE || (EN ? 'content/content.en.json' : 'content/content.json')), 'utf8'));
+const HAS_EN = fs.existsSync(path.join(ROOT, 'content/content.en.json'));
 let tpl = fs.readFileSync(path.join(ROOT, 'src/template.html'), 'utf8');
 
 const esc = (v) => String(v ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
@@ -120,6 +124,11 @@ ctx.skills = { ...ctx.skills, count: pad(skills.length) };
 ctx.contact = { ...ctx.contact, hintShown: ctx.contact?.workerUrl ? (ctx.contact.hintWorker || '') : (ctx.contact?.hint || '') };
 ctx.chat = { ...ctx.chat, on: !!(ctx.contact?.workerUrl && ctx.chat?.enabled !== false) };
 ctx.site = { ...ctx.site, url: ctx.site?.url || '' };
+const B = c.blog || {};
+const posts = (B.items || []).filter((b) => b && b.title && b.visible !== false)
+  .map((b, i) => ({ ...b, slug: /^[a-z0-9-]{2,60}$/.test(String(b.slug || '')) ? b.slug : 'post-' + (i + 1) }))
+  .sort((x, y) => String(y.date || '').localeCompare(String(x.date || '')));
+const blogOn = B.enabled !== false && posts.length > 0;
 // ---- services section (hidden when disabled or empty)
 const S = c.services || {};
 const svcItems = (S.items || []).filter((s) => s && s.name);
@@ -140,7 +149,7 @@ const waMsg = encodeURIComponent(String(c.contact?.waMessage || '').slice(0, 400
 const waFloat = waOk && c.contact?.waFloat !== false ? `<a class="wa-float" href="https://wa.me/${wa}${waMsg ? '?text=' + waMsg : ''}" target="_blank" rel="noopener noreferrer" aria-label="${attr(c.contact.waFloatLabel || 'واتساب')}"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-wa"/></svg><span>${esc(c.contact.waFloatLabel || 'واتساب')}</span></a>` : '';
 ctx.contact.number = svcOn ? '05' : '04';
 const raw = {
-  servicesSection, servicesNav: svcOn ? `<a class="nav-link" href="#services">${esc(c.nav?.services || 'خدماتي')}</a>` : '', waFloat,
+  servicesSection, langToggle: HAS_EN ? (EN ? '<a class="lang-toggle" href="../" hreflang="ar" lang="ar" aria-label="العربية">عربي</a>' : '<a class="lang-toggle" href="en/" hreflang="en" lang="en" aria-label="English">EN</a>') : '', blogNav: blogOn ? `<a class="nav-link" href="blog/">${esc(B.title || 'المدونة')}</a>` : '', servicesNav: svcOn ? `<a class="nav-link" href="#services">${esc(c.nav?.services || 'خدماتي')}</a>` : '', waFloat,
   projects: projectsHtml, skills: skillsHtml, filters: filtersHtml, social: socialHtml, fontUrl, themeCss,
   whatsappBtn: waOk ? `<a class="contact-email contact-wa" href="https://wa.me/${wa}" target="_blank" rel="noopener noreferrer">${esc(c.contact.whatsappLabel || 'واتساب')}${arrow}</a>` : '',
 };
@@ -158,9 +167,14 @@ tpl = tpl.replace(/\{\{([\w.]+)\}\}/g, (_, k) => {
 if (/\{\{|\}\}/.test(tpl)) throw new Error('unresolved placeholder left in template');
 
 // ---- write dist
-fs.rmSync(OUT, { recursive: true, force: true });
-fs.cpSync(path.join(ROOT, 'Client'), OUT, { recursive: true });
-fs.rmSync(path.join(OUT, 'index.html'), { force: true });
+if (EN) {
+  tpl = tpl.replace('<html lang="ar" dir="rtl">', HTML_TAG).replace('أنا <b>', "I'm <b>").replace('</b>،', '</b>,').replace('aria-label="تفعيل الوضع الليلي"', 'aria-label="Toggle dark mode"').replace('aria-label="العودة إلى الأعلى"', 'aria-label="Back to top"').replace('aria-label="خلفية"', 'aria-label="Background"').replace(/(["'(])(assets\/|site\.webmanifest)/g, '$1../$2');
+  fs.rmSync(OUT, { recursive: true, force: true }); fs.mkdirSync(OUT, { recursive: true });
+} else {
+  fs.rmSync(OUT, { recursive: true, force: true });
+  fs.cpSync(path.join(ROOT, 'Client'), OUT, { recursive: true });
+  fs.rmSync(path.join(OUT, 'index.html'), { force: true });
+}
 fs.writeFileSync(path.join(OUT, 'index.html'), tpl);
 
 // ---- project detail pages: dist/p/<slug>/index.html (standalone, no site JS needed)
@@ -183,14 +197,14 @@ const detailPage = (p, i) => {
   const title = `${p.name || ''} | ${c.brand?.name || ''}`;
   const desc = String(p.desc || '').replace(/<[^>]+>/g, '').slice(0, 200);
   return `<!doctype html>
-<html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+${HTML_TAG}<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>${esc(title)}</title><meta name="description" content="${attr(desc)}">
 <meta property="og:title" content="${attr(title)}"><meta property="og:description" content="${attr(desc)}">
 <link rel="stylesheet" href="${fontUrl}"><script>try{document.documentElement.dataset.theme=localStorage.getItem('portfolio-theme')==='dark'?'dark':'light'}catch(e){document.documentElement.dataset.theme='light'}</script>
 <style>${themeCss}${detailCss}</style></head><body><div class="wrap">
 <div class="top"><a class="back" href="../../#projects">&rarr; ${esc(P.backLabel || 'كل الأعمال')}</a><a class="brand-s" href="../../">${esc(c.brand?.name || '')}</a></div>
 <p class="type">${esc(p.type || '')}</p><h1>${esc(p.name || '')}</h1><p class="lead">${escRich(p.desc || '')}</p>
-<div class="shots">${shots.map((s) => `<img src="../../${attr(s)}" alt="${attr(p.name || '')}" loading="lazy">`).join('')}</div>
+<div class="shots">${shots.map((s) => `<img src="${UP}../../${attr(s)}" alt="${attr(p.name || '')}" loading="lazy">`).join('')}</div>
 ${block(P.problemLabel || 'المشكلة', p.problem)}${block(P.roleLabel || 'اللي عملته', p.role)}${block(P.resultLabel || 'النتيجة', p.result)}
 ${(p.tags || []).length ? `<section class="blk"><h2>${esc(P.techLabel || 'التقنيات')}</h2><div class="tags">${(p.tags || []).map((t) => `<span${/\+/.test(t) ? ' dir="ltr"' : ''}>${esc(t)}</span>`).join('')}</div></section>` : ''}
 <div class="acts">${demo ? `<a class="btn p" href="${attr(demo)}" target="_blank" rel="noopener noreferrer">${esc(P.siteLabel || 'الموقع')} &#8599;</a>` : ''}${code ? `<a class="btn" href="${attr(code)}" target="_blank" rel="noopener noreferrer">${esc(P.codeLabel || 'الكود')}</a>` : ''}<a class="btn" href="../../#contact">${esc(c.hero?.contactBtn || 'تواصل')}</a></div>
@@ -201,9 +215,32 @@ for (const [i, p] of items.entries()) {
   fs.mkdirSync(dir, { recursive: true });
   fs.writeFileSync(path.join(dir, 'index.html'), detailPage(p, i));
 }
+// ---- blog: dist/blog/index.html + dist/blog/<slug>/index.html (hidden until there is at least one published post)
+const blogCss = detailCss + `.post{display:block;text-decoration:none;border:1px solid var(--line);border-radius:24px;padding:22px;margin-bottom:14px}.post h2{font-size:22px;font-weight:500;margin:4px 0 6px}.post p{color:var(--muted)}.date{color:var(--muted);font-size:14px}.body p{font-size:18px;max-width:65ch;margin-bottom:18px}`;
+const blogShell = (title, desc, back, inner) => `<!doctype html>
+<html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>${esc(title)}</title><meta name="description" content="${attr(desc)}"><meta property="og:title" content="${attr(title)}">
+<link rel="stylesheet" href="${fontUrl}"><script>try{document.documentElement.dataset.theme=localStorage.getItem('portfolio-theme')==='dark'?'dark':'light'}catch(e){document.documentElement.dataset.theme='light'}</script>
+<style>${themeCss}${blogCss}</style></head><body><div class="wrap">
+<div class="top"><a class="back" href="${back[0]}">&rarr; ${esc(back[1])}</a><a class="brand-s" href="${back[2]}">${esc(c.brand?.name || '')}</a></div>
+${inner}</div></body></html>`;
+if (blogOn) {
+  const list = posts.map((b) => `<a class="post" href="${b.slug}/"><span class="date">${esc(b.date || '')}</span><h2>${esc(b.title)}</h2>${b.summary ? `<p>${esc(b.summary)}</p>` : ''}</a>`).join('');
+  fs.mkdirSync(path.join(OUT, 'blog'), { recursive: true });
+  fs.writeFileSync(path.join(OUT, 'blog', 'index.html'), blogShell(`${B.title || 'المدونة'} | ${c.brand?.name || ''}`, B.intro || '', ['../', 'الرئيسية', '../'],
+    `<h1>${esc(B.title || 'المدونة')}</h1>${B.intro ? `<p class="lead">${esc(B.intro)}</p>` : ''}<div style="margin-top:28px">${list}</div>`));
+  for (const b of posts) {
+    const dir = path.join(OUT, 'blog', b.slug); fs.mkdirSync(dir, { recursive: true });
+    const paras = String(b.body || '').split(/\n\s*\n/).map((t) => t.trim()).filter(Boolean).map((t) => `<p>${esc(t).replace(/\n/g, '<br>')}</p>`).join('');
+    fs.writeFileSync(path.join(dir, 'index.html'), blogShell(`${b.title} | ${c.brand?.name || ''}`, b.summary || '', ['../', B.title || 'المدونة', '../../'],
+      `<p class="date">${esc(b.date || '')}</p><h1>${esc(b.title)}</h1><div class="body" style="margin-top:24px">${paras}</div>`));
+  }
+}
+if (EN) { console.log('built EN'); process.exit(0); }
 const man = JSON.parse(fs.readFileSync(path.join(ROOT, 'Client/site.webmanifest'), 'utf8'));
 man.theme_color = c.theme.light.bg; man.background_color = c.theme.light.bg;
 man.name = `${c.brand.name} | ${c.brand.role}`; man.short_name = c.brand.name;
 fs.writeFileSync(path.join(OUT, 'site.webmanifest'), JSON.stringify(man, null, 2));
 fs.writeFileSync(path.join(OUT, 'build.json'), JSON.stringify({ sha: process.env.GITHUB_SHA || 'local', built: new Date().toISOString() }));
+if (HAS_EN && !EN) { const { execFileSync } = await import('node:child_process'); execFileSync(process.execPath, [fileURLToPath(import.meta.url)], { env: { ...process.env, SITE_LANG: 'en' }, stdio: 'inherit' }); }
 console.log(`built ${items.length} projects, ${skills.length} skills -> ${path.relative(ROOT, OUT)}`);
