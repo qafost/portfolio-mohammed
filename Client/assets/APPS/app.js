@@ -163,7 +163,7 @@
       let id = localStorage.getItem('visitor-id');
       if (!id) { id = crypto.randomUUID ? crypto.randomUUID() : String(Date.now()) + Math.random().toString(16).slice(2) + '0000000000000000'; localStorage.setItem('visitor-id', id); }
       const w = window.innerWidth;
-      fetch(`${workerUrl}/api/visit`, { method: 'POST', keepalive: true, headers: { 'Content-Type': 'text/plain' }, body: JSON.stringify({ vid: id, ref: document.referrer || '', dev: w < 700 ? 'm' : w < 1100 ? 't' : 'd' }) }).catch(() => {});
+      fetch(`${workerUrl}/api/visit`, { method: 'POST', keepalive: true, headers: { 'Content-Type': 'text/plain' }, body: JSON.stringify({ vid: id, ref: document.referrer || '', dev: w < 700 ? 'm' : w < 1100 ? 't' : 'd', tag: new URLSearchParams(location.search).get('t') || '' }) }).catch(() => {});
     }
   } catch (_) { /* storage blocked */ }
 })();

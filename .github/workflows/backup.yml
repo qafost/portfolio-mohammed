@@ -1,0 +1,27 @@
+name: Weekly content backup
+
+on:
+  schedule:
+    - cron: '17 3 * * 5'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  backup:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Copy content.json to backups/ (keep the newest 12)
+        run: |
+          mkdir -p backups
+          cp content/content.json "backups/content-$(date -u +%F).json"
+          ls -1t backups/content-*.json | tail -n +13 | xargs -r rm -f
+      - name: Commit if changed
+        run: |
+          git config user.name "backup-bot"
+          git config user.email "backup-bot@users.noreply.github.com"
+          git add backups
+          git diff --cached --quiet || git commit -m "backup: content $(date -u +%F)"
+          git push

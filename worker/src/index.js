@@ -255,8 +255,15 @@ export default {
       const ref = refHost(String(b?.ref || '').slice(0, 300));
       const dev = b?.dev === 'm' ? 'm' : b?.dev === 't' ? 't' : 'd';
       const sec = String(b?.sec || '').replace(/[^\w-]/g, '').slice(0, 24);
+      // Tracked link (?t=tag): shown as "tag:<name>" in the sources list and pushed to the owner once per visitor per day.
+      const tag = String(b?.tag || '').toLowerCase().replace(/[^a-z0-9_\u0600-\u06ff-]/g, '').slice(0, 24);
+      const refStore = tag ? 'tag:' + tag : (ref === 'qafost.github.io' ? '' : ref);
+      if (tag) {
+        const seen = await db.prepare('SELECT 1 FROM visits WHERE day = ?1 AND v = ?2 AND ref = ?3 LIMIT 1').bind(day, v, refStore).first();
+        if (!seen) ctx.waitUntil(pushNtfy(env, { name: 'لينك متتبع اتفتح', body: 'حد فتح اللينك: ' + tag + ' (' + (dev === 'm' ? 'موبايل' : dev === 't' ? 'تابلت' : 'كمبيوتر') + ')' }));
+      }
       await db.batch([
-        db.prepare('INSERT INTO visits (ts, day, v, ref, dev, sec) VALUES (?1, ?2, ?3, ?4, ?5, ?6)').bind(now, day, v, ref === 'qafost.github.io' ? '' : ref, dev, sec),
+        db.prepare('INSERT INTO visits (ts, day, v, ref, dev, sec) VALUES (?1, ?2, ?3, ?4, ?5, ?6)').bind(now, day, v, refStore, dev, sec),
         db.prepare('INSERT INTO hits (kind, key, ts) VALUES (\'visit\', ?1, ?2)').bind(ipKey, now),
         db.prepare('DELETE FROM visits WHERE ts < ?1').bind(now - 100 * 86400e3),
       ]);
