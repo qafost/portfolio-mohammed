@@ -82,6 +82,7 @@ const SCHEMA = [
   ['الأدوات', [['skills.eyebrow', 'عنوان صغير'], ['skills.title1', 'العنوان: الجزء 1'], ['skills.title2', 'العنوان: الجزء 2'], ['skills.side', 'نص جانبي', 'area'], ['skills.note', 'ملاحظة أسفل الأدوات']]],
   ['عناوين قسم المشاريع', [['projects.eyebrow', 'عنوان صغير'], ['projects.title1', 'العنوان: الجزء 1'], ['projects.title2', 'العنوان: الجزء 2'], ['projects.counterLabel', 'كلمة العدّاد'], ['projects.allLabel', 'زر "الكل"'], ['projects.nextEyebrow', 'بطاقة "مشروعك القادم": صغير'], ['projects.nextTitle', 'بطاقة "مشروعك القادم": عنوان'], ['projects.siteLabel', 'زر الموقع'], ['projects.codeLabel', 'زر الكود'], ['projects.projectWord', 'كلمة "مشروع"']]],
   ['التواصل', [['contact.email', 'البريد الإلكتروني', 'email'], ['contact.whatsapp', 'رقم واتساب (أرقام فقط مع كود الدولة، مثال 2010xxxxxxx)', 'tel'], ['contact.whatsappLabel', 'نص زر واتساب'], ['contact.eyebrow', 'عنوان صغير'], ['contact.title1', 'العنوان: الجزء 1'], ['contact.title2', 'العنوان: الجزء 2'], ['contact.text', 'النص', 'area'], ['contact.labelName', 'حقل الاسم'], ['contact.phName', 'مثال الاسم'], ['contact.labelEmail', 'حقل البريد'], ['contact.labelMessage', 'حقل الرسالة'], ['contact.phMessage', 'مثال الرسالة'], ['contact.submit', 'زر الإرسال'], ['contact.hint', 'ملاحظة تحت الزر (بدون صندوق الرسائل)'], ['contact.hintWorker', 'ملاحظة تحت الزر (مع صندوق الرسائل)'], ['contact.okMsg', 'رسالة النجاح'], ['contact.errMsg', 'رسالة الخطأ']]],
+  ['الإصدار والمدونة', [['site.version', 'رقم الإصدار (يظهر فوق في الموقع، مثال 3.2.4)'], ['blog.enabled', 'إظهار المدونة', 'bool'], ['blog.title', 'عنوان المدونة'], ['blog.empty', 'نص لما مفيش مقالات', 'area']]],
   ['الفوتر والروابط', [['footer.tagline', 'سطر الفوتر'], ['social.github', 'رابط GitHub', 'url'], ['social.linkedin', 'رابط LinkedIn', 'url']]],
   ['الشات في الموقع', [['chat.enabled', 'إظهار زر الشات في الموقع (يعمل بعد ربط صندوق الرسائل)', 'bool'], ['chat.title', 'عنوان الشات'], ['chat.sub', 'سطر تحت العنوان'], ['chat.placeholder', 'نص خانة الكتابة'], ['chat.send', 'زر الإرسال'], ['chat.nameLabel', 'حقل اسم الزائر'], ['chat.error', 'رسالة الخطأ']]],
   ['محركات البحث (SEO)', [['seo.title', 'عنوان الصفحة'], ['seo.description', 'الوصف', 'area'], ['seo.ogDescription', 'وصف المشاركة', 'area'], ['seo.siteName', 'اسم الموقع']]],
@@ -394,6 +395,13 @@ async function publish(btn, stepsUl, out, discardBtn) {
   try {
     const normalized = JSON.parse(JSON.stringify(content)); normalized.version = (normalized.version || 1) + 1;
     const ref = await gh(`/repos/${REPO}/git/ref/heads/${BRANCH}`); const baseSha = ref.object.sha;
+    // Never drop keys this panel does not know: fill any key missing here from the latest content.json on the branch.
+    try {
+      const cur = await gh(`/repos/${REPO}/contents/${CONTENT_PATH}?ref=${baseSha}`);
+      const remote = JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(cur.content.replace(/\n/g, '')), (ch) => ch.charCodeAt(0))));
+      const fill = (l, r) => { for (const k of Object.keys(r || {})) { if (!(k in l)) l[k] = r[k]; else if (l[k] && r[k] && typeof l[k] === 'object' && typeof r[k] === 'object' && !Array.isArray(l[k])) fill(l[k], r[k]); } };
+      fill(normalized, remote);
+    } catch (_) { /* best effort */ }
     const baseCommit = await gh(`/repos/${REPO}/git/commits/${baseSha}`);
     const entries = [];
     const cj = await gh(`/repos/${REPO}/git/blobs`, { method: 'POST', body: JSON.stringify({ content: JSON.stringify(normalized, null, 2) + '\n', encoding: 'utf-8' }) });

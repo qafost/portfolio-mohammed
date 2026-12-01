@@ -124,6 +124,7 @@
       </nav>
 
       <div class="header-actions">
+        {{#if site.version}}<span class="ver-pill" dir="ltr" title="version">v{{site.version}}</span>{{/if}}
         {{{langToggle}}}
         <button class="theme-toggle" id="theme-toggle" type="button" aria-label="تفعيل الوضع الليلي">
           <span class="theme-toggle-icon"><svg class="icon icon-moon" aria-hidden="true" focusable="false"><use href="#i-moon"/></svg><svg class="icon icon-sun" aria-hidden="true" focusable="false"><use href="#i-sun"/></svg></span>
@@ -416,6 +417,7 @@
     </a>
 
     <p>{{footer.tagline}}</p>
+    {{{blogFooter}}}
     {{#if site.version}}<p class="site-version" dir="ltr">v{{site.version}}</p>{{/if}}
 
     {{#if availability.enabled}}<a class="availability footer-availability" href="mailto:{{contact.email}}">

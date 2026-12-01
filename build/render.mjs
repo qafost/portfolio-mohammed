@@ -128,7 +128,7 @@ const B = c.blog || {};
 const posts = (B.items || []).filter((b) => b && b.title && b.visible !== false)
   .map((b, i) => ({ ...b, slug: /^[a-z0-9-]{2,60}$/.test(String(b.slug || '')) ? b.slug : 'post-' + (i + 1) }))
   .sort((x, y) => String(y.date || '').localeCompare(String(x.date || '')));
-const blogOn = B.enabled !== false && posts.length > 0;
+const blogOn = !EN && B.enabled !== false; // shown even with no posts yet (empty state)
 // ---- services section (hidden when disabled or empty)
 const S = c.services || {};
 const svcItems = (S.items || []).filter((s) => s && s.name);
@@ -152,7 +152,7 @@ const fileVersion = fs.existsSync(path.join(ROOT, 'VERSION')) ? fs.readFileSync(
 ctx.site = { ...ctx.site, version: ctx.site?.version || fileVersion };
 ctx.contact.number = svcOn ? '05' : '04';
 const raw = {
-  servicesSection, langToggle: HAS_EN ? (EN ? '<a class="lang-toggle" href="../" hreflang="ar" lang="ar" aria-label="العربية">عربي</a>' : '<a class="lang-toggle" href="en/" hreflang="en" lang="en" aria-label="English">EN</a>') : '', blogNav: blogOn ? `<a class="nav-link" href="blog/">${esc(B.title || 'المدونة')}</a>` : '', servicesNav: svcOn ? `<a class="nav-link" href="#services">${esc(c.nav?.services || 'خدماتي')}</a>` : '', waFloat,
+  servicesSection, langToggle: HAS_EN ? (EN ? '<a class="lang-toggle" href="../" hreflang="ar" lang="ar" aria-label="العربية">عربي</a>' : '<a class="lang-toggle" href="en/" hreflang="en" lang="en" aria-label="English">EN</a>') : '', blogFooter: blogOn ? `<p><a href="blog/">${esc(B.title || 'المدونة')}</a></p>` : '', blogNav: blogOn ? `<a class="nav-link" href="blog/">${esc(B.title || 'المدونة')}</a>` : '', servicesNav: svcOn ? `<a class="nav-link" href="#services">${esc(c.nav?.services || 'خدماتي')}</a>` : '', waFloat,
   projects: projectsHtml, skills: skillsHtml, filters: filtersHtml, social: socialHtml, fontUrl, themeCss,
   whatsappBtn: waOk ? `<a class="contact-email contact-wa" href="https://wa.me/${wa}" target="_blank" rel="noopener noreferrer">${esc(c.contact.whatsappLabel || 'واتساب')}${arrow}</a>` : '',
 };
@@ -230,7 +230,8 @@ const blogShell = (title, desc, back, inner) => `<!doctype html>
 <div class="top"><a class="back" href="${back[0]}">&rarr; ${esc(back[1])}</a><a class="brand-s" href="${back[2]}">${esc(c.brand?.name || '')}</a></div>
 ${inner}</div></body></html>`;
 if (blogOn) {
-  const list = posts.map((b) => `<a class="post" href="${b.slug}/"><span class="date">${esc(b.date || '')}</span><h2>${esc(b.title)}</h2>${b.summary ? `<p>${esc(b.summary)}</p>` : ''}</a>`).join('');
+  const emptyMsg = `<p class="lead" style="margin-top:8px">${esc(B.empty || 'لسه مفيش مقالات. أول مقال جاي قريبًا.')}</p>`;
+  const list = !posts.length ? emptyMsg : posts.map((b) => `<a class="post" href="${b.slug}/"><span class="date">${esc(b.date || '')}</span><h2>${esc(b.title)}</h2>${b.summary ? `<p>${esc(b.summary)}</p>` : ''}</a>`).join('');
   fs.mkdirSync(path.join(OUT, 'blog'), { recursive: true });
   fs.writeFileSync(path.join(OUT, 'blog', 'index.html'), blogShell(`${B.title || 'المدونة'} | ${c.brand?.name || ''}`, B.intro || '', ['../', 'الرئيسية', '../'],
     `<h1>${esc(B.title || 'المدونة')}</h1>${B.intro ? `<p class="lead">${esc(B.intro)}</p>` : ''}<div style="margin-top:28px">${list}</div>`));

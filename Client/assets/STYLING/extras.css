@@ -233,3 +233,5 @@ img { height: auto; } .photo-img, .project-visual img { height: 100%; }
 @keyframes splash-lift { 0% { transform: none; } 99% { transform: translateY(-100%); } 100% { transform: translateY(-100%); visibility: hidden; } }
 @media (prefers-reduced-motion: reduce) { .splash { animation: splash-fade-out .4s ease .6s forwards; } .splash * { animation: none !important; opacity: 1 !important; clip-path: none !important; }
   .splash-ring { display: none; } @keyframes splash-fade-out { to { opacity: 0; visibility: hidden; } } }
+
+.ver-pill { display: inline-flex; align-items: center; height: 28px; padding: 0 10px; border-radius: 999px; border: 1px solid var(--line); font-size: 12px; letter-spacing: .04em; color: var(--muted); white-space: nowrap; }

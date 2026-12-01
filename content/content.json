@@ -317,7 +317,8 @@
     "siteName": "Mohammed Khaled Portfolio"
   },
   "site": {
-    "url": "https://qafost.github.io/portfolio-mohammed/"
+    "url": "https://qafost.github.io/portfolio-mohammed/",
+    "version": "3.2.4"
   },
   "images": {
     "logo": "assets/IMAGES/٢٠٢٥٠٩٠٢_١٤٥٧٥٧.jpg",
@@ -467,7 +468,8 @@
   "blog": {
     "items": [],
     "enabled": true,
-    "title": "ملحاظاتي",
-    "intro": "اهلا بك في مدونتي الخاص"
+    "title": "المدونة",
+    "intro": "",
+    "empty": "لسه مفيش مقالات. أول مقال جاي قريبًا."
   }
 }
