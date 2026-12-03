@@ -17,7 +17,7 @@ async function getSession(onProgress) {
   if (sessionP) return sessionP;
   sessionP = (async () => {
     if (!window.ort) throw new Error('ort missing');
-    ort.env.wasm.wasmPaths = './'; // resolved relative to the ort bundle, which lives in vendor/
+    ort.env.wasm.wasmPaths = '/portfolio-mohammed/manage-e8rim83eyw/vendor/';
     ort.env.wasm.numThreads = 1; // GitHub Pages has no cross-origin isolation; threads need it
     const r = await fetch('vendor/migan.onnx');
     if (!r.ok) throw new Error('model fetch ' + r.status);
