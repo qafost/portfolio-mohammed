@@ -139,8 +139,8 @@ function viewHome() {
       el('a', { class: 'btn', href: '../', target: '_blank', rel: 'noopener', text: 'افتح الموقع' }))));
   const stat = (n, l, t) => el('button', { class: 'stat', type: 'button', onclick: () => go(t) }, el('b', { text: String(n) }), el('span', { text: l }));
   root.append(el('div', { class: 'stats' }, stat(shown, 'مشروع ظاهر', 'projects'), stat(wUrl() ? unread : '-', 'رسالة جديدة', 'inbox'), stat(content.skills?.items?.length || 0, 'أداة', 'content')));
-  const q = (k, label) => el('button', { type: 'button', onclick: () => go(k) }, el('i', {}, svgIcon(k)), label);
-  root.append(el('div', { class: 'quick' }, q('content', 'تعديل النصوص'), q('projects', 'المشاريع'), q('theme', 'الألوان والخط'), q('images', 'الصور')));
+  const q = (k, label, to) => el('button', { type: 'button', onclick: () => go(to || k) }, el('i', {}, svgIcon(k)), label);
+  root.append(el('div', { class: 'quick' }, q('content', 'تعديل النصوص'), q('projects', 'المشاريع'), q('theme', 'الألوان والخط'), q('images', 'الصور'), q('clients', 'العملاء'), q('cleaner', 'تنضيف صورة منتج', 'images')));
   return root;
 }
 function go(k) { tab = k; render(); window.scrollTo(0, 0); }
@@ -596,6 +596,7 @@ const ICON = {
   inbox: 'M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12Z',
   clients: 'M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2 M3 7h18v13H3z M3 12h18 M12 12v3',
   publish: 'M12 16V4 M7 9l5-5 5 5 M5 20h14',
+  cleaner: 'M7 21l-4.3-4.3a2.4 2.4 0 0 1 0-3.4l9.6-9.6a2.4 2.4 0 0 1 3.4 0l5.6 5.6a2.4 2.4 0 0 1 0 3.4L13 21 M22 21H7 M5 11l9 9',
 };
 const svgIcon = (k) => {
   const NS = 'http://www.w3.org/2000/svg';
