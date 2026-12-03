@@ -143,7 +143,7 @@ function viewHome() {
   root.append(el('div', { class: 'quick' }, q('content', 'تعديل النصوص'), q('projects', 'المشاريع'), q('theme', 'الألوان والخط'), q('images', 'الصور'), q('clients', 'العملاء'), q('cleaner', 'تنضيف صورة منتج', 'images')));
   return root;
 }
-function go(k) { tab = k; render(); window.scrollTo(0, 0); }
+function go(k) { tab = k; sheetOpen = false; render(); window.scrollTo(0, 0); }
 function viewContent() {
   const root = el('div');
   SCHEMA.forEach(([title, fields], i) => {
@@ -596,6 +596,7 @@ const ICON = {
   inbox: 'M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12Z',
   clients: 'M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2 M3 7h18v13H3z M3 12h18 M12 12v3',
   publish: 'M12 16V4 M7 9l5-5 5 5 M5 20h14',
+  more: 'M5 12h.01 M12 12h.01 M19 12h.01',
   cleaner: 'M7 21l-4.3-4.3a2.4 2.4 0 0 1 0-3.4l9.6-9.6a2.4 2.4 0 0 1 3.4 0l5.6 5.6a2.4 2.4 0 0 1 0 3.4L13 21 M22 21H7 M5 11l9 9',
 };
 const svgIcon = (k) => {
@@ -606,7 +607,10 @@ const svgIcon = (k) => {
   const p = document.createElementNS(NS, 'path'); p.setAttribute('d', ICON[k]); sv.append(p);
   return sv;
 };
-const TABS = [['home', 'الرئيسية'], ['content', 'المحتوى'], ['projects', 'المشاريع'], ['theme', 'الشكل'], ['images', 'الصور'], ['inbox', 'الرسائل'], ['clients', 'العملاء'], ['publish', 'نشر']];
+const TABS = [['home', 'الرئيسية'], ['projects', 'المشاريع'], ['inbox', 'الرسائل'], ['content', 'المحتوى'], ['images', 'الصور'], ['theme', 'الشكل'], ['clients', 'العملاء'], ['publish', 'نشر']];
+const MAIN_TABS = ['home', 'projects', 'inbox'];
+const MORE_TABS = ['content', 'images', 'theme', 'clients', 'publish'];
+let sheetOpen = false;
 function refreshBar() {
   const d = $('#dirty'); if (d) d.hidden = !dirty();
   const has = $('#pubbar');
@@ -614,6 +618,23 @@ function refreshBar() {
   else if (has && (!dirty() || tab === 'publish')) has.remove();
 }
 function pubBar() { return el('div', { class: 'pubbar', id: 'pubbar' }, el('span', { text: 'عندك تعديلات غير منشورة' }), el('button', { class: 'btn sm', type: 'button', onclick: () => go('publish') }, 'نشر')); }
+function tabBtn(k, lb) {
+  return el('button', { role: 'tab', 'aria-selected': String(k === tab), onclick: () => go(k) }, el('b', {}, svgIcon(k)), lb,
+    k === 'inbox' ? el('span', { class: 'badge', id: 'badge', text: String(unread), hidden: !unread }) : null);
+}
+function moreSheet() {
+  const close = () => { sheetOpen = false; render(); };
+  return el('div', { class: 'sheet-wrap' },
+    el('div', { class: 'sheet-bg', onclick: close }),
+    el('div', { class: 'sheet', role: 'dialog', 'aria-label': 'المزيد' },
+      el('div', { class: 'grip' }),
+      el('h2', {}, 'المزيد'),
+      MORE_TABS.map((k) => {
+        const lb = (TABS.find((x) => x[0] === k) || [])[1];
+        return el('button', { type: 'button', 'aria-current': String(k === tab), onclick: () => go(k) },
+          el('i', {}, svgIcon(k)), el('span', { class: 'lb', text: lb }), el('span', { class: 'chev' }, '‹'));
+      })));
+}
 function render() {
   const app = $('#app'); const keep = window.scrollY;
   const views = { home: viewHome, content: viewContent, projects: viewProjects, theme: viewTheme, images: viewImages, inbox: viewInbox, clients: viewClients, publish: viewPublish };
@@ -623,7 +644,11 @@ function render() {
       el('button', { class: 'btn sm ghost', type: 'button', onclick: () => { if (!dirty() || confirm('فيه تعديلات غير منشورة. تسجيل الخروج؟ (هيتمسح التوكن من الجهاز ده)')) { forget(); location.reload(); } } }, 'خروج')),
     el('div', { class: 'wrap' }, views[tab]()),
     ...(dirty() && tab !== 'publish' ? [pubBar()] : []),
-    el('nav', { class: 'tabs', role: 'tablist' }, TABS.map(([k, lb]) => el('button', { role: 'tab', 'aria-selected': String(k === tab), onclick: () => go(k) }, el('b', {}, svgIcon(k)), lb, k === 'inbox' ? el('span', { class: 'badge', id: 'badge', text: String(unread), hidden: !unread }) : null))));
+    el('nav', { class: 'tabs', role: 'tablist' },
+      TABS.filter(([k]) => MAIN_TABS.includes(k)).map(([k, lb]) => tabBtn(k, lb)),
+      el('button', { class: 'more-btn', 'aria-selected': String(MORE_TABS.includes(tab)), 'aria-haspopup': 'dialog', onclick: () => { sheetOpen = true; render(); } }, el('b', {}, svgIcon('more')), 'المزيد'),
+      TABS.filter(([k]) => MORE_TABS.includes(k)).map(([k, lb]) => { const b = tabBtn(k, lb); b.classList.add('extra'); return b; })),
+    ...(sheetOpen ? [moreSheet()] : []));
   if (keep && tab !== 'theme') window.scrollTo(0, keep);
 }
 window.addEventListener('beforeunload', (e) => { if (dirty()) { e.preventDefault(); e.returnValue = ''; } });
