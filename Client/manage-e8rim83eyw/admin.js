@@ -293,6 +293,7 @@ function viewImages() {
   };
   root.append(block('الشعار', 'images.logo', 'IMAGES', 256, 'يظهر في الهيدر والفوتر. يُصغَّر تلقائيًا.'),
     block('الصورة الشخصية', 'images.portrait', 'IMAGES', 1600, 'تُعرض كاملة داخل إطار مدوّر بدون قص.'));
+  if (window.CleanerTool) { const ch = el('div'); root.append(ch); window.__contentWorkerUrl = wUrl(); window.__adminToken = S.gh; window.CleanerTool(ch); }
   return root;
 }
 

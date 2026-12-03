@@ -39,6 +39,7 @@ async function init(db) {
     db.prepare('CREATE TABLE IF NOT EXISTS visits (ts INTEGER NOT NULL, day TEXT NOT NULL, v TEXT NOT NULL, ref TEXT, dev TEXT, sec TEXT)'),
     db.prepare('CREATE TABLE IF NOT EXISTS clients (key TEXT PRIMARY KEY, data TEXT NOT NULL, updated INTEGER NOT NULL)'),
     db.prepare('CREATE TABLE IF NOT EXISTS audits (url TEXT PRIMARY KEY, data TEXT NOT NULL, ts INTEGER NOT NULL)'),
+    db.prepare('CREATE TABLE IF NOT EXISTS kv (k TEXT PRIMARY KEY, v TEXT NOT NULL)'),
     db.prepare('CREATE INDEX IF NOT EXISTS idx_visits_day ON visits (day, v)'),
   ]);
   try { await db.prepare('ALTER TABLE messages ADD COLUMN ai INTEGER NOT NULL DEFAULT 0').run(); } catch (_) { /* column already there */ }
@@ -413,6 +414,24 @@ export default {
         if (!CLIENT_KEY.test(key)) return json({ error: 'bad key' }, 400, cors.headers);
         await db.prepare('DELETE FROM clients WHERE key = ?1').bind(key).run();
         return json({ ok: true }, 200, cors.headers);
+      }
+      if (url.pathname === '/api/cleaner/presets' && request.method === 'GET') {
+        const row = await db.prepare('SELECT v FROM kv WHERE k = \'cleaner.presets\'').first();
+        let presets = [];
+        try { presets = JSON.parse(row?.v || '[]'); } catch (_) { presets = []; }
+        return json({ presets }, 200, cors.headers);
+      }
+      if (url.pathname === '/api/cleaner/presets' && request.method === 'POST') {
+        let b;
+        try { b = await request.json(); } catch (_) { return json({ error: 'bad json' }, 400, cors.headers); }
+        const list = (Array.isArray(b?.presets) ? b.presets : []).slice(0, 40).map((p) => ({
+          id: CS(p?.id, 40), name: CS(p?.name, 60),
+          crop: { t: Math.min(0.4, +p?.crop?.t || 0), b: Math.min(0.4, +p?.crop?.b || 0), l: Math.min(0.4, +p?.crop?.l || 0), r: Math.min(0.4, +p?.crop?.r || 0) },
+          mask: typeof p?.mask === 'string' && p.mask.startsWith('data:image/png') && p.mask.length < 300000 ? p.mask : '',
+          ts: +p?.ts || now,
+        })).filter((p) => p.id && p.name);
+        await db.prepare('INSERT INTO kv (k, v) VALUES (\'cleaner.presets\', ?1) ON CONFLICT(k) DO UPDATE SET v = excluded.v').bind(JSON.stringify(list)).run();
+        return json({ ok: true, presets: list }, 200, cors.headers);
       }
       if (url.pathname === '/api/messages' && request.method === 'GET') {
         const { results } = await db.prepare('SELECT id, vid, name, contact, body, ts, read, from_owner, ai FROM messages ORDER BY ts DESC LIMIT 500').all();
