@@ -85,7 +85,7 @@ const SCHEMA = [
   ['الإصدار والمدونة', [['site.version', 'رقم الإصدار (يظهر فوق في الموقع، مثال 3.2.4)'], ['blog.enabled', 'إظهار المدونة', 'bool'], ['blog.title', 'عنوان المدونة'], ['blog.empty', 'نص لما مفيش مقالات', 'area']]],
   ['الفوتر والروابط', [['footer.tagline', 'سطر الفوتر'], ['social.github', 'رابط GitHub', 'url'], ['social.linkedin', 'رابط LinkedIn', 'url']]],
   ['الشات في الموقع', [['chat.enabled', 'إظهار زر الشات في الموقع (يعمل بعد ربط صندوق الرسائل)', 'bool'], ['chat.title', 'عنوان الشات'], ['chat.sub', 'سطر تحت العنوان'], ['chat.placeholder', 'نص خانة الكتابة'], ['chat.send', 'زر الإرسال'], ['chat.nameLabel', 'حقل اسم الزائر'], ['chat.error', 'رسالة الخطأ']]],
-  ['أداة فحص المواقع', [['audit.enabled', 'إظهار أداة الفحص المجانية في الموقع', 'bool'], ['nav.audit', 'اسمها في قائمة الموقع'], ['audit.tabLabel', 'اسمها في شريط الموبايل'], ['audit.eyebrow', 'عنوان صغير'], ['audit.title1', 'العنوان: الجزء 1'], ['audit.title2', 'العنوان: الجزء 2 (خافت)'], ['audit.lead', 'الوصف', 'area'], ['audit.button', 'نص الزر']]],
+  ['أداة فحص المواقع', [['audit.enabled', 'إظهار أداة الفحص المجانية في الموقع', 'bool'], ['nav.audit', 'اسمها في قائمة الموقع'], ['audit.tabLabel', 'اسمها في شريط الموبايل'], ['audit.eyebrow', 'عنوان صغير'], ['audit.title1', 'العنوان: الجزء 1'], ['audit.title2', 'العنوان: الجزء 2 (خافت)'], ['audit.lead', 'الوصف', 'area'], ['audit.button', 'نص الزر'], ['audit.psiKey', 'مفتاح PageSpeed API (اختياري: مجاني من Google Cloud، بيخلي النتائج أدق وأغنى)']]],
   ['محركات البحث (SEO)', [['seo.title', 'عنوان الصفحة'], ['seo.description', 'الوصف', 'area'], ['seo.ogDescription', 'وصف المشاركة', 'area'], ['seo.siteName', 'اسم الموقع']]],
 ];
 

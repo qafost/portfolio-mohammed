@@ -274,7 +274,7 @@ if (blogOn) {
 // ---- audit tool + client tracking: inject build-time values into the standalone pages copied from Client/
 if (!EN) {
   if (!auditEnabled) fs.rmSync(path.join(OUT, 'audit'), { recursive: true, force: true });
-  const inject = { __WORKER_URL__: ctx.contact.workerUrl || '', __WA_NUMBER__: waOk ? wa : '', __FONT_URL__: fontUrl, __THEME_CSS__: themeCss, __BRAND__: c.brand?.name || '', __BUST__: BUST };
+  const inject = { __WORKER_URL__: ctx.contact.workerUrl || '', __WA_NUMBER__: waOk ? wa : '', __PSI_KEY__: /^AIza[\w-]{20,}$/.test(String(A.psiKey || '')) ? String(A.psiKey) : '', __FONT_URL__: fontUrl, __THEME_CSS__: themeCss, __BRAND__: c.brand?.name || '', __BUST__: BUST };
   for (const rel of ['audit/index.html', 'audit/audit.js', 'track/index.html', 'track/track.js']) {
     const pp = path.join(OUT, rel);
     if (!fs.existsSync(pp)) continue;

@@ -38,6 +38,7 @@ async function init(db) {
     db.prepare('CREATE INDEX IF NOT EXISTS idx_hits ON hits (kind, key, ts)'),
     db.prepare('CREATE TABLE IF NOT EXISTS visits (ts INTEGER NOT NULL, day TEXT NOT NULL, v TEXT NOT NULL, ref TEXT, dev TEXT, sec TEXT)'),
     db.prepare('CREATE TABLE IF NOT EXISTS clients (key TEXT PRIMARY KEY, data TEXT NOT NULL, updated INTEGER NOT NULL)'),
+    db.prepare('CREATE TABLE IF NOT EXISTS audits (url TEXT PRIMARY KEY, data TEXT NOT NULL, ts INTEGER NOT NULL)'),
     db.prepare('CREATE INDEX IF NOT EXISTS idx_visits_day ON visits (day, v)'),
   ]);
   try { await db.prepare('ALTER TABLE messages ADD COLUMN ai INTEGER NOT NULL DEFAULT 0').run(); } catch (_) { /* column already there */ }
@@ -311,6 +312,64 @@ export default {
       try { data = row ? JSON.parse(row.data) : null; } catch (_) { data = null; }
       if (!data || data.active === false) return json({ error: 'not found' }, 404, cors.headers);
       return json({ client: data, updated: row.updated }, 200, cors.headers);
+    }
+
+    // ---- public: basic website audit (server-side fetch, no Google quota). Cached 6h per URL.
+    if (url.pathname === '/api/audit' && request.method === 'GET') {
+      if (!cors.ok) return json({ error: 'forbidden' }, 403, cors.headers);
+      if (await count(db, 'audit', ipKey, now - 3600e3) >= 10 || await count(db, 'auditall', 'all', now - 86400e3) >= 200) return json({ error: 'rate limited' }, 429, cors.headers);
+      let target = String(url.searchParams.get('url') || '').trim().slice(0, 300);
+      if (!/^https?:\/\//i.test(target)) target = 'https://' + target;
+      let u;
+      try { u = new URL(target); } catch (_) { return json({ error: 'bad url' }, 400, cors.headers); }
+      if (!u.hostname.includes('.') || /^(localhost|127\.|10\.|192\.168\.|169\.254\.|172\.(1[6-9]|2\d|3[01])\.|0\.)/.test(u.hostname)) return json({ error: 'bad url' }, 400, cors.headers);
+      const ck = toHex(await sha('audit|' + u.href)).slice(0, 32);
+      const cached = await db.prepare('SELECT data, ts FROM audits WHERE url = ?1').bind(ck).first();
+      if (cached && now - cached.ts < 6 * 3600e3) { try { return json(JSON.parse(cached.data), 200, cors.headers); } catch (_) { /* re-run */ } }
+      await hit(db, 'audit', ipKey, now); await hit(db, 'auditall', 'all', now);
+      const t0 = Date.now();
+      let resp;
+      try {
+        resp = await fetch(u.href, { headers: { 'User-Agent': 'Mozilla/5.0 (compatible; portfolio-audit/1.0)', Accept: 'text/html,application/xhtml+xml,*/*' }, redirect: 'follow' });
+      } catch (_) { return json({ error: 'down' }, 502, cors.headers); }
+      const ttfb = Date.now() - t0;
+      const encd = String(resp.headers.get('content-encoding') || '').toLowerCase();
+      const buf = await resp.arrayBuffer();
+      const bytes = buf.byteLength;
+      const html = new TextDecoder().decode(buf.slice(0, 500000));
+      const imgs = (html.match(/<img\b/gi) || []).length;
+      const noAlt = (html.match(/<img\b(?![^>]*\balt=)[^>]*>/gi) || []).length;
+      const scripts = (html.match(/<script\b[^>]*\bsrc=/gi) || []).length;
+      const css = (html.match(/<link\b[^>]*rel=["']?stylesheet/gi) || []).length;
+      const checks = {
+        https: u.protocol === 'https:',
+        title: /<title[^>]*>[^<]{3,}/i.test(html),
+        description: /<meta[^>]+name=["']description["'][^>]*content=["'][^"']{10,}/i.test(html) || /<meta[^>]+content=["'][^"']{10,}["'][^>]+name=["']description["']/i.test(html),
+        viewport: /<meta[^>]+name=["']viewport["']/i.test(html),
+        charset: /charset=/i.test(String(resp.headers.get('content-type') || '')) || /<meta[^>]+charset/i.test(html.slice(0, 2000)),
+        og: /<meta[^>]+(property|name)=["']og:title["']/i.test(html),
+        lang: /<html[^>]+\blang=/i.test(html),
+        compressed: encd.includes('gzip') || encd.includes('br') || encd.includes('zstd'),
+        fastServer: ttfb < 900,
+        okServer: ttfb < 2000,
+        lightPage: bytes < 1200000,
+        okPage: bytes < 3000000,
+        fewScripts: scripts <= 15,
+        fewCss: css <= 8,
+        imgsAlt: imgs === 0 || noAlt / imgs <= 0.15,
+        someAlt: imgs === 0 || noAlt / imgs <= 0.5,
+        lazyImgs: imgs <= 3 || /loading\s*=\s*["']lazy/i.test(html),
+      };
+      const clamp = (n) => Math.max(5, Math.min(100, Math.round(n)));
+      const scores = {
+        performance: clamp(100 - (checks.fastServer ? 0 : checks.okServer ? 12 : 28) - (checks.lightPage ? 0 : checks.okPage ? 12 : 28) - (checks.compressed ? 0 : 18) - (checks.fewScripts ? 0 : 10) - (checks.fewCss ? 0 : 6)),
+        seo: clamp(100 - (checks.title ? 0 : 35) - (checks.description ? 0 : 30) - (checks.og ? 0 : 15) - (checks.lang ? 0 : 10)),
+        accessibility: clamp(100 - (checks.viewport ? 0 : 30) - (checks.imgsAlt ? 0 : checks.someAlt ? 15 : 35) - (checks.lang ? 0 : 10)),
+        best: clamp(100 - (checks.https ? 0 : 40) - (checks.charset ? 0 : 15) - (checks.compressed ? 0 : 10) - (checks.okPage ? 0 : 15)),
+      };
+      const out = { ok: true, url: u.href, scores, failed: Object.keys(checks).filter((k) => !checks[k]), facts: { ttfb, bytes, imgs, noAlt, scripts, css, status: resp.status } };
+      await db.prepare('INSERT INTO audits (url, data, ts) VALUES (?1, ?2, ?3) ON CONFLICT(url) DO UPDATE SET data = excluded.data, ts = excluded.ts').bind(ck, JSON.stringify(out), now).run();
+      return json(out, 200, cors.headers);
     }
 
     // ---- private: owner only

@@ -4,6 +4,7 @@
 'use strict';
 const WORKER = '__WORKER_URL__';
 const WA = '__WA_NUMBER__';
+const PSI_KEY = '__PSI_KEY__';
 const $ = (s) => document.querySelector(s);
 
 // ---- audit-id -> plain Arabic title + fix. Ordered by business impact.
@@ -48,6 +49,33 @@ const KNOWN = [
   ['uses-passive-event-listeners', { t: 'تحسين استجابة التمرير', f: 'تعديل بسيط في أكواد اللمس والتمرير (passive listeners) بيخلي السكرول أنعم.' }],
   ['no-document-write', { t: 'كود قديم بيبطئ التحميل', f: 'فيه استخدام لـ document.write وده بيبطئ الصفحة. لازم يتشال ويتبدل بطريقة حديثة.' }],
 ];
+
+// ---- worker audit check-id -> plain Arabic text (server fetches the site, no Google quota)
+const WCHECK = [
+  ['https', { t: 'الموقع مش شغال بـ HTTPS', f: 'الموقع لازم يفتح بقفل أمان (https). أغلب الاستضافات بتدي شهادة SSL مجانية، فعّلها وحوّل كل الروابط لها.' }],
+  ['title', { t: 'مفيش عنوان واضح للصفحة', f: 'كل صفحة محتاجة عنوان <title> بيعبّر عنها. العنوان ده اللي بيظهر في نتائج جوجل.' }],
+  ['description', { t: 'مفيش وصف لمحركات البحث', f: 'ضيف وصف meta description قصير. ده النص اللي بيظهر تحت اسم موقعك في جوجل وبيشجع الناس تدوس عليه.' }],
+  ['viewport', { t: 'الموقع مش مظبوط للموبايل', f: 'ضيف وسم viewport في رأس الصفحة عشان الموقع يتجاوب مع شاشة الموبايل بدل ما يظهر مصغّر.' }],
+  ['og', { t: 'الرابط بيظهر فاضي لما يتشارك', f: 'ضيف وسوم Open Graph (عنوان ووصف وصورة) عشان لينك موقعك يطلع بشكل شيك لما يتبعت على واتساب أو السوشيال.' }],
+  ['lang', { t: 'لغة الصفحة مش محددة', f: 'ضيف lang="ar" في وسم html. ده بيساعد جوجل وقارئات الشاشة يفهموا لغة موقعك.' }],
+  ['charset', { t: 'ترميز الصفحة مش محدد', f: 'ضيف <meta charset="utf-8"> أول حاجة في head عشان الحروف العربية متتكسرش.' }],
+  ['compressed', { t: 'الملفات مش مضغوطة', f: 'تفعيل ضغط Gzip أو Brotli على السيرفر هيقلل حجم الصفحات بشكل كبير من غير أي تغيير في المحتوى.' }],
+  ['fewScripts', { t: 'ملفات جافا سكربت كتير', f: 'كل ملف JS بيضيف وقت تحميل. دمج الملفات وشيل المكتبات اللي مش بتستخدمها.' }],
+  ['fewCss', { t: 'ملفات تنسيق كتير', f: 'كل ملف CSS بيضيف وقت تحميل. دمجهم في ملف واحد أو اتنين.' }],
+];
+const WGROUP = [
+  [['fastServer', 'okServer'], (f) => ({ t: 'السيرفر بيرد ببطء', f: 'أول رد من السيرفر بطيء. ممكن تحتاج استضافة أسرع أو كاش للصفحات.', v: f.ttfb >= 1000 ? (f.ttfb / 1000).toFixed(1) + ' ثانية' : f.ttfb + ' مللي ثانية' })],
+  [['lightPage', 'okPage'], (f) => ({ t: 'حجم الصفحة كبير', f: 'الصفحة بتنزّل بيانات كتير. اضغط الصور وحوّلها لـ WebP وقلل الملفات والمكتبات.', v: f.bytes >= 1048576 ? (f.bytes / 1048576).toFixed(1) + ' ميجا' : Math.round(f.bytes / 1024) + ' كيلو' })],
+  [['imgsAlt', 'someAlt'], (f) => ({ t: 'صور من غير وصف بديل', f: 'كل صورة محتاجة نص بديل (alt) بيوصفها. ده مهم للسيو وللمكفوفين.', v: f.noAlt + ' من ' + f.imgs + ' صورة' })],
+  [['lazyImgs'], () => ({ t: 'صور بتتحمل قبل ما الزائر يوصلها', f: 'فعّل التحميل الكسول (loading="lazy") للصور اللي تحت عشان تتحمل بس لما الزائر ينزل لها.' })],
+];
+function buildWorkerIssues(j) {
+  const failed = new Set(j.failed || []);
+  const out = [];
+  for (const [id, ar] of WCHECK) if (failed.has(id)) out.push({ t: ar.t, f: ar.f, v: '' });
+  for (const [ids, fn] of WGROUP) if (ids.some((id) => failed.has(id))) out.push(fn(j.facts || {}));
+  return out.slice(0, 5);
+}
 
 const CAT_LABELS = [['performance', 'السرعة'], ['seo', 'السيو'], ['accessibility', 'سهولة الاستخدام'], ['best-practices', 'أفضل الممارسات']];
 const statusEl = $('#status');
@@ -95,26 +123,45 @@ function pickIssues(audits) {
 }
 
 async function runAudit(target) {
-  const api = 'https://www.googleapis.com/pagespeedonline/v5/runPagespeed?url=' + encodeURIComponent(target) +
-    '&strategy=mobile&category=performance&category=seo&category=accessibility&category=best-practices';
+  if (PSI_KEY) {
+    const api = 'https://www.googleapis.com/pagespeedonline/v5/runPagespeed?key=' + PSI_KEY + '&url=' + encodeURIComponent(target) +
+      '&strategy=mobile&category=performance&category=seo&category=accessibility&category=best-practices';
+    let r;
+    try { r = await fetch(api); } catch (_) { throw new Error('network'); }
+    if (r.status === 429) throw new Error('quota');
+    let j;
+    try { j = await r.json(); } catch (_) { throw new Error('bad'); }
+    if (j.error) {
+      const m = String(j.error.message || '');
+      if (/not reachable|unable to resolve|DNS|fetch/i.test(m)) throw new Error('down');
+      if (/quota/i.test(m)) throw new Error('quota');
+      throw new Error('bad');
+    }
+    const lhr = j.lighthouseResult;
+    const cats = lhr.categories || {};
+    return {
+      scores: CAT_LABELS.map(([k, label]) => ({ label, score: Math.round(((cats[k] || {}).score ?? 0) * 100) })),
+      issues: pickIssues(lhr.audits || {}),
+    };
+  }
+  if (!WORKER) throw new Error('noworker');
   let r;
-  try { r = await fetch(api); } catch (_) { throw new Error('network'); }
+  try { r = await fetch(WORKER + '/api/audit?url=' + encodeURIComponent(target)); } catch (_) { throw new Error('network'); }
   if (r.status === 429) throw new Error('quota');
+  if (r.status === 404) throw new Error('oldworker');
   let j;
   try { j = await r.json(); } catch (_) { throw new Error('bad'); }
-  if (j.error) {
-    const m = String(j.error.message || '');
-    if (/not reachable|unable to resolve|DNS|fetch/i.test(m)) throw new Error('down');
-    if (/quota/i.test(m)) throw new Error('quota');
-    throw new Error('bad');
-  }
-  return j.lighthouseResult;
+  if (j.error === 'down') throw new Error('down');
+  if (!j.ok) throw new Error('bad');
+  return {
+    scores: CAT_LABELS.map(([k, label]) => ({ label, score: j.scores[k] ?? 0 })),
+    issues: buildWorkerIssues(j),
+  };
 }
 
-function render(lhr, target) {
-  const cats = lhr.categories || {};
-  const scores = CAT_LABELS.map(([k, label]) => ({ label, score: Math.round(((cats[k] || {}).score ?? 0) * 100) }));
-  const issues = pickIssues(lhr.audits || {});
+function render(result, target) {
+  const scores = result.scores;
+  const issues = result.issues;
   lastReport = { url: target, scores, issues, at: new Date() };
 
   $('#scores').innerHTML = scores.map((s) =>
@@ -164,8 +211,9 @@ $('#f').addEventListener('submit', async (e) => {
     render(lhr, target);
   } catch (err) {
     const m = err && err.message;
-    fail(m === 'quota' ? 'خدمة الفحص مشغولة دلوقتي. جرّب تاني بعد دقيقة.' :
+    fail(m === 'quota' ? 'فيه ضغط على الأداة دلوقتي. جرّب تاني بعد دقيقة.' :
       m === 'down' ? 'مقدرتش أوصل للموقع ده. اتأكد إن الرابط صحيح والموقع شغال.' :
+      (m === 'oldworker' || m === 'noworker') ? 'الأداة محتاجة تحديث بسيط من محمد. ابعتله موقعك على واتساب وهو يفحصهولك بنفسه.' :
       'حصلت مشكلة أثناء الفحص. جرّب تاني.');
   }
   $('#go').disabled = false;
