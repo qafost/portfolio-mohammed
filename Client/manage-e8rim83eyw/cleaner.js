@@ -21,17 +21,20 @@ async function getSession(onProgress) {
     ort.env.wasm.numThreads = 1; // GitHub Pages has no cross-origin isolation; threads need it
     const r = await fetch('vendor/migan.onnx');
     if (!r.ok) throw new Error('model fetch ' + r.status);
-    const total = +r.headers.get('content-length') || 29546882;
+    const total = +r.headers.get('content-length') || 29546882; // compressed size when Pages gzips; real size is bigger
     const reader = r.body.getReader();
-    const buf = new Uint8Array(total);
+    const chunks = [];
     let got = 0;
     for (;;) {
       const { done, value } = await reader.read();
       if (done) break;
-      buf.set(value, got); got += value.length;
-      if (onProgress) onProgress(got / total);
+      chunks.push(value); got += value.length;
+      if (onProgress) onProgress(Math.min(1, got / total));
     }
-    return ort.InferenceSession.create(buf.buffer.slice(0, got), { executionProviders: ['wasm'] });
+    const buf = new Uint8Array(got);
+    let off = 0;
+    for (const c of chunks) { buf.set(c, off); off += c.length; }
+    return ort.InferenceSession.create(buf.buffer, { executionProviders: ['wasm'] });
   })();
   sessionP.catch(() => { sessionP = null; }); // a failed load may be retried
   return sessionP;
