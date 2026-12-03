@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>متابعة المشروع | __BRAND__</title>
+<meta name="theme-color" content="#f4f1ea">
+<link rel="stylesheet" href="__FONT_URL__">
+<script>try{document.documentElement.dataset.theme=localStorage.getItem('portfolio-theme')==='dark'?'dark':'light'}catch(e){document.documentElement.dataset.theme='light'}</script>
+<style>
+__THEME_CSS__
+*{box-sizing:border-box;margin:0}
+body{font-family:var(--font-ar);background:var(--bg);color:var(--text);line-height:1.8;-webkit-font-smoothing:antialiased}
+a{color:inherit}
+.wrap{max-width:680px;margin:0 auto;padding:20px 18px 90px}
+.top{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:6px 0 34px}
+.brand-s{font-weight:500;text-decoration:none}
+.tag{display:inline-block;color:var(--accent);font-size:13px;font-weight:600;border:1px solid var(--line);border-radius:999px;padding:3px 13px;background:var(--accent-soft)}
+.status{margin-top:60px;text-align:center;color:var(--muted)}
+.status .err{color:#c0392b;font-weight:600;font-size:17px;margin-bottom:8px}
+.spin{display:block;width:34px;height:34px;margin:0 auto 12px;border-radius:50%;border:3px solid var(--line);border-top-color:var(--accent);animation:sp 1s linear infinite}
+@keyframes sp{to{transform:rotate(360deg)}}
+h1{font-size:clamp(26px,6vw,38px);font-weight:600;line-height:1.3;margin:12px 0 4px}
+.proj{color:var(--muted);font-size:17px;margin-bottom:18px}
+.prog{display:flex;align-items:center;gap:14px;margin-bottom:8px}
+.bar{flex:1;height:10px;border-radius:99px;background:var(--accent-soft);border:1px solid var(--line);overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:var(--accent);border-radius:99px;transition:width 1s ease}
+.prog b{font-size:18px;min-width:52px;text-align:left}
+.card{border:1px solid var(--line);border-radius:22px;padding:18px;margin-top:16px;background:color-mix(in srgb,var(--bg-2) 55%,transparent)}
+.card h2{font-size:16px;color:var(--muted);font-weight:600;margin-bottom:12px}
+.tl{list-style:none;padding:0}
+.tl li{display:flex;gap:12px;position:relative;padding-bottom:18px}
+.tl li:last-child{padding-bottom:0}
+.tl li::before{content:"";position:absolute;inset-inline-start:10px;top:24px;bottom:0;width:2px;background:var(--line)}
+.tl li:last-child::before{display:none}
+.tl .dot{flex:none;width:22px;height:22px;border-radius:50%;border:2px solid var(--line);background:var(--bg);display:grid;place-items:center;font-size:12px;color:var(--on-accent);z-index:1}
+.tl li.done .dot{background:var(--accent);border-color:var(--accent)}
+.tl li.cur .dot{border-color:var(--accent);box-shadow:0 0 0 4px var(--accent-soft)}
+.tl li b{display:block;font-size:16px;font-weight:600}
+.tl li small{color:var(--muted);font-size:13px}
+.tl li.next b{color:var(--muted);font-weight:400}
+.tl li.cur b::after{content:"جاري دلوقتي";color:var(--accent);font-size:12px;font-weight:600;border:1px solid var(--line);border-radius:999px;padding:1px 10px;margin-inline-start:8px;background:var(--accent-soft)}
+.file{display:flex;align-items:center;justify-content:space-between;gap:10px;text-decoration:none;border:1px solid var(--line);border-radius:14px;padding:12px 16px;margin-top:8px;transition:border-color .2s}
+.file:hover{border-color:var(--accent)}
+.file span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.file i{font-style:normal;color:var(--accent);flex:none}
+.inv{display:flex;align-items:center;justify-content:space-between;gap:10px;border-top:1px solid var(--line);padding:12px 2px}
+.inv:first-of-type{border-top:0}
+.inv b{font-weight:500;font-size:15px}
+.inv small{display:block;color:var(--muted);font-size:13px}
+.chip{flex:none;font-size:12px;font-weight:600;border-radius:999px;padding:3px 12px;border:1px solid var(--line)}
+.chip.paid{color:#2e9e5b;border-color:#2e9e5b44;background:rgba(46,158,91,.08)}
+.chip.due{color:#b2740f;border-color:#e2a03c55;background:rgba(226,160,60,.1)}
+.note p{white-space:pre-line;font-size:15px}
+.mini{color:var(--muted);font-size:13px;margin-top:18px;text-align:center}
+.btn{font:inherit;font-weight:600;border:1.5px solid var(--line);background:var(--accent);color:var(--on-accent);border-color:var(--accent);border-radius:999px;padding:12px 24px;min-height:50px;cursor:pointer;text-decoration:none;display:flex;align-items:center;justify-content:center;gap:8px;margin-top:22px;width:100%}
+.foot{margin-top:40px;padding-top:18px;border-top:1px solid var(--line);color:var(--muted);font-size:13px;text-align:center}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top">
+    <a class="brand-s" href="../">__BRAND__</a>
+    <span class="tag">متابعة مشروع</span>
+  </div>
+
+  <div class="status" id="load"><span class="spin"></span>بنجيب بيانات المشروع...</div>
+
+  <div class="status" id="err" hidden>
+    <p class="err">الرابط ده مش شغال</p>
+    <p>ممكن يكون اتكتب غلط أو الصفحة اتقفلت. لو عندك مشروع مع محمد، كلمه على واتساب.</p>
+    <a class="btn" id="waerr" target="_blank" rel="noopener noreferrer">كلم محمد على واتساب</a>
+  </div>
+
+  <main id="page" hidden>
+    <span class="tag">صفحة خاصة</span>
+    <h1 id="cname"></h1>
+    <p class="proj" id="cproj"></p>
+
+    <div class="prog" id="prog" hidden>
+      <div class="bar"><i id="pbar"></i></div>
+      <b id="ppct"></b>
+    </div>
+
+    <section class="card" id="stagessc" hidden>
+      <h2>مراحل الشغل</h2>
+      <ol class="tl" id="stages"></ol>
+    </section>
+
+    <section class="card" id="filesc" hidden>
+      <h2>ملفات ولينكات المشروع</h2>
+      <div id="files"></div>
+    </section>
+
+    <section class="card" id="invsc" hidden>
+      <h2>الفواتير</h2>
+      <div id="invs"></div>
+    </section>
+
+    <section class="card note" id="notesc" hidden>
+      <h2>ملاحظة من محمد</h2>
+      <p id="note"></p>
+    </section>
+
+    <p class="mini" id="upd"></p>
+    <a class="btn" id="wa" target="_blank" rel="noopener noreferrer">اسأل محمد عن المشروع</a>
+  </main>
+
+  <footer class="foot">الصفحة دي خاصة، متشاركهاش غير مع اللي يخصهم المشروع.</footer>
+</div>
+<script src="track.js?v=__BUST__"></script>
+</body>
+</html>

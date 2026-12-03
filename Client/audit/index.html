@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>فحص موقع مجاني | __BRAND__</title>
+<meta name="description" content="افحص سرعة موقعك والسيو وتجربة الموبايل مجانًا، وشوف أهم المشاكل وإزاي تتصلح.">
+<meta name="theme-color" content="#f4f1ea">
+<meta property="og:title" content="فحص موقع مجاني | __BRAND__">
+<meta property="og:description" content="اكتب رابط موقعك وشوف تقريره في ثواني.">
+<link rel="stylesheet" href="__FONT_URL__">
+<script>try{document.documentElement.dataset.theme=localStorage.getItem('portfolio-theme')==='dark'?'dark':'light'}catch(e){document.documentElement.dataset.theme='light'}</script>
+<style>
+__THEME_CSS__
+*{box-sizing:border-box;margin:0}
+body{font-family:var(--font-ar);background:var(--bg);color:var(--text);line-height:1.8;-webkit-font-smoothing:antialiased}
+a{color:inherit}
+.wrap{max-width:760px;margin:0 auto;padding:20px 18px 90px}
+.top{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:6px 0 34px}
+.back{display:inline-flex;align-items:center;gap:8px;text-decoration:none;border:1px solid var(--line);border-radius:999px;padding:9px 18px;font-size:15px;transition:border-color .2s}
+.back:hover{border-color:var(--accent)}
+.brand-s{font-weight:500;text-decoration:none}
+.tag{display:inline-block;color:var(--accent);font-size:14px;font-weight:600;border:1px solid var(--line);border-radius:999px;padding:3px 14px;background:var(--accent-soft)}
+.head h1{font-size:clamp(28px,6vw,46px);font-weight:600;line-height:1.3;margin:14px 0 12px}
+.lead{color:var(--muted);font-size:17px;max-width:58ch}
+.box{margin-top:26px;border:1px solid var(--line);border-radius:24px;padding:18px;background:color-mix(in srgb,var(--bg-2) 55%,transparent)}
+label{display:block;font-size:14px;color:var(--muted);margin-bottom:8px;font-weight:500}
+.row{display:flex;gap:10px;flex-wrap:wrap}
+.row>.grow{flex:1;min-width:200px}
+input{width:100%;font:inherit;font-size:16px;padding:13px 16px;border:1.5px solid var(--line);border-radius:14px;background:var(--bg);color:var(--text)}
+input:focus{outline:none;border-color:var(--accent)}
+button,.btn{font:inherit;font-weight:600;border:1.5px solid var(--line);background:var(--bg);color:var(--text);border-radius:999px;padding:12px 24px;min-height:50px;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;gap:8px;transition:transform .1s,background .2s}
+button:active,.btn:active{transform:scale(.97)}
+button.primary,.btn.primary{background:var(--accent);color:var(--on-accent);border-color:var(--accent)}
+button:disabled{opacity:.5;cursor:default}
+.mini{color:var(--muted);font-size:13px;margin-top:10px}
+.status{margin-top:26px;border:1px solid var(--line);border-radius:24px;padding:26px;text-align:center;color:var(--muted)}
+.spin{display:block;width:34px;height:34px;margin:0 auto 12px;border-radius:50%;border:3px solid var(--line);border-top-color:var(--accent);animation:sp 1s linear infinite}
+@keyframes sp{to{transform:rotate(360deg)}}
+.status .err{color:#c0392b;font-weight:600}
+.scores{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:12px;margin-top:26px}
+.score{border:1px solid var(--line);border-radius:22px;padding:16px 10px;text-align:center;background:color-mix(in srgb,var(--bg-2) 55%,transparent)}
+.score b{display:block;font-size:30px;line-height:1.2}
+.score span{color:var(--muted);font-size:14px}
+.g{width:74px;height:74px;margin:0 auto 6px;display:block}
+.g .tr{fill:none;stroke:var(--line);stroke-width:7}
+.g .vl{fill:none;stroke-width:7;stroke-linecap:round;transform:rotate(-90deg);transform-origin:center;transition:stroke-dashoffset 1s ease}
+.g text{font-size:22px;font-weight:600;fill:var(--text)}
+.good{stroke:#2e9e5b}.mid{stroke:#e2a03c}.bad{stroke:#d64545}
+.verdict{margin-top:16px;font-size:17px;font-weight:600}
+.issues{margin-top:22px;display:grid;gap:12px}
+.issue{border:1px solid var(--line);border-radius:20px;padding:16px 18px}
+.issue b{font-size:16px}
+.issue .val{float:left;color:var(--muted);font-size:13px;border:1px solid var(--line);border-radius:999px;padding:1px 10px}
+.issue p{color:var(--muted);font-size:15px;margin-top:6px}
+.ok-box{margin-top:22px;border:1px solid var(--line);border-radius:20px;padding:20px;text-align:center;background:var(--accent-soft)}
+.cta{margin-top:26px;border:1px solid var(--line);border-radius:24px;padding:22px;background:color-mix(in srgb,var(--bg-2) 55%,transparent)}
+.cta h2{font-size:21px;margin-bottom:6px}
+.cta p{color:var(--muted);font-size:15px;margin-bottom:14px}
+.cta .row{margin-top:10px}
+#sendmsg{min-height:22px;font-size:14px;margin-top:10px;color:#c0392b}
+#sendmsg.ok{color:#2e9e5b}
+.foot{margin-top:40px;padding-top:18px;border-top:1px solid var(--line);color:var(--muted);font-size:14px;display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
+h2.sec{font-size:19px;margin:30px 0 4px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top">
+    <a class="back" href="../">&rarr; الموقع الرئيسي</a>
+    <a class="brand-s" href="../">__BRAND__</a>
+  </div>
+
+  <header class="head">
+    <span class="tag">أداة مجانية</span>
+    <h1>موقعك بياخد كام ثانية يفتح؟</h1>
+    <p class="lead">اكتب رابط موقعك وهطلعلك تقرير واضح: السرعة، السيو، وتجربة الموبايل، مع أهم ٥ مشاكل وإزاي تتصلح. مجانًا ومن غير تسجيل.</p>
+  </header>
+
+  <form class="box" id="f" novalidate>
+    <label for="u">رابط الموقع</label>
+    <div class="row">
+      <input class="grow" id="u" dir="ltr" inputmode="url" autocomplete="url" placeholder="https://example.com">
+      <button class="primary" id="go" type="submit">افحص دلوقتي</button>
+    </div>
+    <p class="mini">الفحص بيتم بخدمة PageSpeed من جوجل وبيقيس نسخة الموبايل، وبياخد حوالي ٢٠ ثانية.</p>
+  </form>
+
+  <div class="status" id="status" hidden></div>
+
+  <section id="result" hidden>
+    <div class="scores" id="scores"></div>
+    <p class="verdict" id="verdict"></p>
+    <h2 class="sec">أهم المشاكل وإزاي تتصلح</h2>
+    <div class="issues" id="issues"></div>
+
+    <div class="cta" id="cta">
+      <h2>عايز تظبط المشاكل دي؟</h2>
+      <p>ابعتلي التقرير وأنا أرد عليك بخطة واضحة وسعر لإصلاحها.</p>
+      <div class="row">
+        <input class="grow" id="cname" type="text" maxlength="60" placeholder="اسمك (اختياري)">
+        <input class="grow" id="ccontact" type="text" dir="ltr" maxlength="100" placeholder="رقم واتساب أو بريد (اختياري)">
+      </div>
+      <div class="row">
+        <button class="primary" id="send" type="button">ابعت التقرير لمحمد</button>
+        <a class="btn" id="wa" target="_blank" rel="noopener noreferrer">كلم محمد على واتساب</a>
+      </div>
+      <p id="sendmsg" role="status"></p>
+    </div>
+  </section>
+
+  <footer class="foot">
+    <span>الأداة دي من <a href="../">__BRAND__</a>، مطوّر واجهات ويب.</span>
+    <span>النتائج من جوجل PageSpeed Insights.</span>
+  </footer>
+</div>
+<script src="audit.js?v=__BUST__"></script>
+</body>
+</html>

@@ -61,7 +61,7 @@ const b64ToUtf8 = (s) => new TextDecoder().decode(unb64(s.replace(/\n/g, '')));
 
 // ---------------- state ----------------
 let content = null; let original = ''; const files = new Map(); // path -> {blob, url}
-let tab = (['home','content','projects','theme','images','inbox','publish'].includes(location.hash.slice(1)) ? location.hash.slice(1) : 'home'); let unread = 0; let threads = [];
+let tab = (['home','content','projects','theme','images','inbox','clients','publish'].includes(location.hash.slice(1)) ? location.hash.slice(1) : 'home'); let unread = 0; let threads = [];
 const dirty = () => JSON.stringify(content) !== original || files.size > 0;
 const getp = (o, p) => p.split('.').reduce((a, k) => (a == null ? a : a[k]), o);
 const setp = (o, p, v) => { const ks = p.split('.'); let d = o; for (const k of ks.slice(0, -1)) d = d[k] = d[k] || {}; d[ks[ks.length - 1]] = v; };
@@ -85,6 +85,7 @@ const SCHEMA = [
   ['الإصدار والمدونة', [['site.version', 'رقم الإصدار (يظهر فوق في الموقع، مثال 3.2.4)'], ['blog.enabled', 'إظهار المدونة', 'bool'], ['blog.title', 'عنوان المدونة'], ['blog.empty', 'نص لما مفيش مقالات', 'area']]],
   ['الفوتر والروابط', [['footer.tagline', 'سطر الفوتر'], ['social.github', 'رابط GitHub', 'url'], ['social.linkedin', 'رابط LinkedIn', 'url']]],
   ['الشات في الموقع', [['chat.enabled', 'إظهار زر الشات في الموقع (يعمل بعد ربط صندوق الرسائل)', 'bool'], ['chat.title', 'عنوان الشات'], ['chat.sub', 'سطر تحت العنوان'], ['chat.placeholder', 'نص خانة الكتابة'], ['chat.send', 'زر الإرسال'], ['chat.nameLabel', 'حقل اسم الزائر'], ['chat.error', 'رسالة الخطأ']]],
+  ['أداة فحص المواقع', [['audit.enabled', 'إظهار أداة الفحص المجانية في الموقع', 'bool'], ['nav.audit', 'اسمها في قائمة الموقع'], ['audit.tabLabel', 'اسمها في شريط الموبايل'], ['audit.eyebrow', 'عنوان صغير'], ['audit.title1', 'العنوان: الجزء 1'], ['audit.title2', 'العنوان: الجزء 2 (خافت)'], ['audit.lead', 'الوصف', 'area'], ['audit.button', 'نص الزر']]],
   ['محركات البحث (SEO)', [['seo.title', 'عنوان الصفحة'], ['seo.description', 'الوصف', 'area'], ['seo.ogDescription', 'وصف المشاركة', 'area'], ['seo.siteName', 'اسم الموقع']]],
 ];
 
@@ -362,6 +363,154 @@ function viewInbox() {
   return root;
 }
 
+// ---------------- clients (private project tracking pages, stored in the worker) ----------------
+// Unlike site content, client data saves instantly to the worker (no publish needed).
+let clients = null; let clientsErr = ''; let openClient = -1; let clientMsg = '';
+const newClient = () => ({ name: '', project: '', note: '', active: true, stages: [{ t: '', done: false, date: '' }], files: [], invoices: [] });
+const trackLink = (key) => new URL('../track/?k=' + key, location.href).href;
+async function loadClients(silent) {
+  if (!wUrl() || !S.gh) return;
+  try {
+    const d = await ib('/api/clients');
+    clients = d.clients || []; clientsErr = '';
+    if (tab === 'clients') render();
+  } catch (e) {
+    clientsErr = e.status === 404 ? 'old-worker' : (e.status === 401 || e.status === 429 || e.status === 503) ? 'auth' : 'net';
+    if (tab === 'clients' && !silent) render();
+  }
+}
+async function copyText(t, btn) {
+  try { await navigator.clipboard.writeText(t); if (btn) { const o = btn.textContent; btn.textContent = 'اتنسخ ✓'; setTimeout(() => { btn.textContent = o; }, 1500); } }
+  catch (_) { prompt('انسخ الرابط:', t); }
+}
+function viewClients() {
+  const root = el('div');
+  const msg = el('p', { class: 'msg', id: 'cl-msg', text: clientMsg }); clientMsg = '';
+  if (!wUrl()) {
+    root.append(el('div', { class: 'card', style: 'max-width:none' }, el('h2', { text: 'صفحات متابعة العملاء' }),
+      el('p', { class: 'muted', text: 'الخاصية دي بتشتغل عن طريق صندوق الرسائل (الـ Worker). فعّله الأول من تبويب الرسائل وبعدين ارجع هنا.' })));
+    return root;
+  }
+  root.append(el('div', { class: 'row', style: 'margin-bottom:10px' }, el('h2', { class: 'grow', text: 'العملاء' }),
+    el('button', { class: 'btn sm', type: 'button', onclick: () => { clients = null; loadClients(false); } }, 'تحديث'),
+    el('button', { class: 'btn sm primary', type: 'button', onclick: () => { clients = clients || []; clients.unshift(newClient()); openClient = 0; render(); } }, '+ عميل جديد')),
+    el('p', { class: 'hint', text: 'كل عميل ليه رابط خاص يشوف فيه مرحلة مشروعه وملفاته وفواتيره. الحفظ هنا فوري، مش محتاج نشر.' }), msg);
+  if (clientsErr === 'old-worker') {
+    root.append(el('div', { class: 'card', style: 'max-width:none' }, el('h3', { text: 'الـ Worker محتاج تحديث' }),
+      el('p', { class: 'muted', text: 'خاصية العملاء محتاجة آخر نسخة من كود الـ Worker (portfolio-inbox). لو الـ Worker مربوط بالريبو هيتحدث لوحده بعد أي نشر. لو مش مربوط: افتح Cloudflare ثم Workers ثم portfolio-inbox واعمل نشر لمجلد worker من الريبو.' })));
+    return root;
+  }
+  if (clientsErr === 'auth') { root.append(el('p', { class: 'muted', text: 'الـ Worker رفض التوكن أو مش متاح دلوقتي. نفس مشكلة تبويب الرسائل لو ظهرت هناك.' })); return root; }
+  if (clients === null) { root.append(el('p', { class: 'muted', text: 'بنجيب العملاء...' })); loadClients(false); return root; }
+  if (clientsErr === 'net') root.append(el('p', { class: 'muted', text: 'تعذّر الاتصال، جرّب تحديث.' }));
+  if (!clients.length) root.append(el('p', { class: 'muted', text: 'مفيش عملاء بعد. دوس "+ عميل جديد" وهيطلعلك رابط خاص تبعته له.' }));
+  clients.forEach((cl, i) => {
+    const done = (cl.stages || []).filter((x) => x.done).length, total = (cl.stages || []).length;
+    const head = el('div', { class: 'proj-head' },
+      el('div', { class: 'num', text: cl.active === false ? '⏸' : '●' }),
+      el('div', { class: 't', text: (cl.name || 'بدون اسم') + (cl.project ? ' — ' + cl.project : '') }),
+      cl.key ? null : el('span', { class: 'hid', text: 'جديد' }),
+      el('button', { class: 'btn sm', type: 'button', onclick: () => { openClient = openClient === i ? -1 : i; render(); } }, openClient === i ? 'إغلاق' : 'تعديل'));
+    const card = el('div', { class: 'proj' }, head);
+    if (cl.key) {
+      const link = trackLink(cl.key);
+      card.append(el('div', { class: 'row', style: 'padding:0 12px 10px' },
+        total ? el('span', { class: 'muted', text: `${done}/${total} مرحلة` }) : null,
+        el('button', { class: 'btn sm', type: 'button', onclick: (e) => copyText(link, e.target) }, 'نسخ الرابط'),
+        el('a', { class: 'btn sm', href: link, target: '_blank', rel: 'noopener', text: 'فتح' })));
+    }
+    if (openClient === i) card.append(clientForm(cl, i));
+    root.append(card);
+  });
+  return root;
+}
+function clientForm(cl, i) {
+  const b = el('div', { class: 'proj-body' });
+  b.append(field('اسم العميل', cl.name, (v) => { cl.name = v; }),
+    field('اسم المشروع', cl.project, (v) => { cl.project = v; }),
+    field('ملاحظة تظهر للعميل (اختياري)', cl.note, (v) => { cl.note = v; }, 'area'),
+    field('الصفحة شغالة (اقفلها لما المشروع يخلص)', cl.active !== false, (v) => { cl.active = v; }, 'bool'));
+
+  // stages
+  const stBox = el('div'); const drawStages = () => {
+    stBox.replaceChildren(el('h3', { style: 'margin-top:16px', text: 'مراحل الشغل' }));
+    (cl.stages = cl.stages || []).forEach((st, k) => {
+      const done = el('input', { type: 'checkbox', title: 'اتعملت' }); done.checked = !!st.done;
+      done.addEventListener('change', () => { st.done = done.checked; });
+      stBox.append(el('div', { class: 'row', style: 'margin-bottom:8px;flex-wrap:nowrap' }, done,
+        el('input', { value: st.t || '', placeholder: 'اسم المرحلة', class: 'grow', oninput: (e) => { st.t = e.target.value; } }),
+        el('input', { value: st.date || '', placeholder: 'التاريخ', style: 'width:110px', oninput: (e) => { st.date = e.target.value; } }),
+        el('button', { class: 'btn sm', type: 'button', onclick: () => { move(cl.stages, k, -1); drawStages(); } }, '↑'),
+        el('button', { class: 'btn sm', type: 'button', onclick: () => { move(cl.stages, k, 1); drawStages(); } }, '↓'),
+        el('button', { class: 'btn sm danger', type: 'button', onclick: () => { cl.stages.splice(k, 1); drawStages(); } }, '×')));
+    });
+    stBox.append(el('button', { class: 'btn sm', type: 'button', onclick: () => { cl.stages.push({ t: '', done: false, date: '' }); drawStages(); } }, '+ مرحلة'));
+  }; drawStages(); b.append(stBox);
+
+  // files
+  const fBox = el('div'); const drawFiles = () => {
+    fBox.replaceChildren(el('h3', { style: 'margin-top:16px', text: 'ملفات ولينكات للعميل' }));
+    (cl.files = cl.files || []).forEach((f, k) => {
+      fBox.append(el('div', { class: 'row', style: 'margin-bottom:8px' },
+        el('input', { value: f.t || '', placeholder: 'اسم الملف أو اللينك', class: 'grow', oninput: (e) => { f.t = e.target.value; } }),
+        el('input', { value: f.u || '', placeholder: 'https://...', dir: 'ltr', class: 'grow', oninput: (e) => { f.u = e.target.value; } }),
+        el('button', { class: 'btn sm danger', type: 'button', onclick: () => { cl.files.splice(k, 1); drawFiles(); } }, '×')));
+    });
+    fBox.append(el('button', { class: 'btn sm', type: 'button', onclick: () => { cl.files.push({ t: '', u: '' }); drawFiles(); } }, '+ ملف أو لينك'));
+  }; drawFiles(); b.append(fBox);
+
+  // invoices
+  const iBox = el('div'); const drawInvs = () => {
+    iBox.replaceChildren(el('h3', { style: 'margin-top:16px', text: 'الفواتير' }));
+    (cl.invoices = cl.invoices || []).forEach((v, k) => {
+      const sel = el('select', { style: 'width:110px' },
+        el('option', { value: 'due', text: 'مستحقة' }), el('option', { value: 'paid', text: 'مدفوعة' }));
+      sel.value = v.status === 'paid' ? 'paid' : 'due';
+      sel.addEventListener('change', () => { v.status = sel.value; });
+      iBox.append(el('div', { class: 'row', style: 'margin-bottom:8px' },
+        el('input', { value: v.t || '', placeholder: 'البند (مثال: الدفعة الأولى)', class: 'grow', oninput: (e) => { v.t = e.target.value; } }),
+        el('input', { value: v.amount || '', placeholder: 'المبلغ', style: 'width:110px', oninput: (e) => { v.amount = e.target.value; } }),
+        sel,
+        el('button', { class: 'btn sm danger', type: 'button', onclick: () => { cl.invoices.splice(k, 1); drawInvs(); } }, '×')));
+    });
+    iBox.append(el('button', { class: 'btn sm', type: 'button', onclick: () => { cl.invoices.push({ t: '', amount: '', status: 'due' }); drawInvs(); } }, '+ فاتورة'));
+  }; drawInvs(); b.append(iBox);
+
+  // actions
+  const saveBtn = el('button', { class: 'btn primary', type: 'button' }, cl.key ? 'حفظ التعديلات' : 'حفظ وإنشاء الرابط');
+  const out = el('p', { class: 'msg' });
+  saveBtn.addEventListener('click', async () => {
+    if (!String(cl.name || '').trim()) { toast(out, 'اكتب اسم العميل الأول.'); return; }
+    saveBtn.disabled = true; toast(out, 'جاري الحفظ...', true);
+    try {
+      const data = { name: cl.name, project: cl.project, note: cl.note, active: cl.active !== false, stages: cl.stages || [], files: cl.files || [], invoices: cl.invoices || [] };
+      const r = await ib('/api/client/save', { method: 'POST', body: JSON.stringify({ key: cl.key || undefined, data }) });
+      cl.key = r.key; cl.active = data.active;
+      toast(out, 'اتحفظ.', true);
+      const link = trackLink(r.key);
+      const linkBox = el('div', { class: 'row', style: 'margin-top:10px' },
+        el('input', { value: link, dir: 'ltr', readonly: true, class: 'grow', onclick: (e) => e.target.select() }),
+        el('button', { class: 'btn sm', type: 'button', onclick: (e) => copyText(link, e.target) }, 'نسخ'));
+      const old = b.querySelector('.saved-link'); if (old) old.remove();
+      const wrap = el('div', { class: 'saved-link' }, el('label', { text: 'رابط العميل (ابعته له على واتساب):' }), linkBox);
+      b.append(wrap);
+    } catch (e) { toast(out, 'تعذّر الحفظ' + (e.status === 404 ? ' — الـ Worker محتاج تحديث.' : '. جرّب تاني.')); }
+    saveBtn.disabled = false;
+  });
+  const delBtn = el('button', { class: 'btn danger', type: 'button', onclick: async () => {
+    if (!confirm(`حذف صفحة "${cl.name}" نهائيًا؟ الرابط هيقفل.`)) return;
+    try { if (cl.key) await ib('/api/client/delete', { method: 'POST', body: JSON.stringify({ key: cl.key }) }); clients.splice(i, 1); openClient = -1; render(); } catch (_) { toast(out, 'تعذّر الحذف.'); }
+  } }, cl.key ? 'حذف العميل' : 'إلغاء');
+  b.append(el('div', { class: 'row', style: 'margin-top:14px' }, saveBtn, delBtn), out);
+  if (cl.key) {
+    const link = trackLink(cl.key);
+    b.append(el('div', { class: 'saved-link' }, el('label', { text: 'رابط العميل:' }),
+      el('div', { class: 'row' }, el('input', { value: link, dir: 'ltr', readonly: true, class: 'grow', onclick: (e) => e.target.select() }),
+        el('button', { class: 'btn sm', type: 'button', onclick: (e) => copyText(link, e.target) }, 'نسخ'))));
+  }
+  return b;
+}
+
 // ---------------- publish ----------------
 function changeList() {
   const out = [];
@@ -444,6 +593,7 @@ const ICON = {
   theme: 'M12 3s6 6.5 6 11a6 6 0 0 1-12 0c0-4.5 6-11 6-11z',
   images: 'M4 5h16v14H4z M4 16l5-5 4 4 3-3 4 4 M9 9.5h.01',
   inbox: 'M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12Z',
+  clients: 'M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2 M3 7h18v13H3z M3 12h18 M12 12v3',
   publish: 'M12 16V4 M7 9l5-5 5 5 M5 20h14',
 };
 const svgIcon = (k) => {
@@ -454,7 +604,7 @@ const svgIcon = (k) => {
   const p = document.createElementNS(NS, 'path'); p.setAttribute('d', ICON[k]); sv.append(p);
   return sv;
 };
-const TABS = [['home', 'الرئيسية'], ['content', 'المحتوى'], ['projects', 'المشاريع'], ['theme', 'الشكل'], ['images', 'الصور'], ['inbox', 'الرسائل'], ['publish', 'نشر']];
+const TABS = [['home', 'الرئيسية'], ['content', 'المحتوى'], ['projects', 'المشاريع'], ['theme', 'الشكل'], ['images', 'الصور'], ['inbox', 'الرسائل'], ['clients', 'العملاء'], ['publish', 'نشر']];
 function refreshBar() {
   const d = $('#dirty'); if (d) d.hidden = !dirty();
   const has = $('#pubbar');
@@ -464,7 +614,7 @@ function refreshBar() {
 function pubBar() { return el('div', { class: 'pubbar', id: 'pubbar' }, el('span', { text: 'عندك تعديلات غير منشورة' }), el('button', { class: 'btn sm', type: 'button', onclick: () => go('publish') }, 'نشر')); }
 function render() {
   const app = $('#app'); const keep = window.scrollY;
-  const views = { home: viewHome, content: viewContent, projects: viewProjects, theme: viewTheme, images: viewImages, inbox: viewInbox, publish: viewPublish };
+  const views = { home: viewHome, content: viewContent, projects: viewProjects, theme: viewTheme, images: viewImages, inbox: viewInbox, clients: viewClients, publish: viewPublish };
   const title = (TABS.find((x) => x[0] === tab) || [])[1] || '';
   app.replaceChildren(
     el('div', { class: 'top' }, el('div', { class: 'mark' }, svgIcon('content')), el('h1', {}, 'لوحة التحكم', el('small', { text: title })), el('span', { class: 'dirty', id: 'dirty', text: 'غير منشور', hidden: !dirty() }),
@@ -493,7 +643,7 @@ async function enter() {
     content.theme = content.theme || {}; content.theme.light = { ...DEF.light, ...content.theme.light }; content.theme.dark = { ...DEF.dark, ...content.theme.dark };
     content.theme.font = content.theme.font || 'Alexandria'; original = JSON.stringify(content);
     $('#login').hidden = true; $('#app').hidden = false; render();
-    loadInbox(true); if (!pollOn) { pollOn = true; setInterval(() => { if (!document.hidden) loadInbox(true); }, 12000); }
+    loadInbox(true); loadClients(true); if (!pollOn) { pollOn = true; setInterval(() => { if (!document.hidden) loadInbox(true); }, 12000); }
     return true;
   } catch (e) {
     // GitHub said no (bad/expired/no access): wipe it. Network trouble or GitHub 5xx: keep the saved token so a retry works.

@@ -157,6 +157,22 @@ const blogSection = blogOn && posts.length ? `    <section class="blog-home sect
 ${posts.slice(0, 3).map((b) => `        <a class="svc-card blog-card" href="blog/${b.slug}/"><span class="svc-price"><small>${esc(b.date || '')}</small></span><h3>${esc(b.title)}</h3>${b.summary ? `<p>${esc(b.summary)}</p>` : ''}</a>`).join('\n')}
       </div>
     </section>` : '';
+// ---- free audit tool (standalone Arabic page under /audit/, promo + links on the AR site)
+const A = c.audit || {};
+const auditEnabled = A.enabled !== false;
+const auditNav = auditEnabled ? `<a class="nav-link" href="audit/">${esc(c.nav?.audit || (EN ? 'Free audit' : 'فحص مجاني'))}</a>` : '';
+const auditTab = auditEnabled ? `<a class="tab-link" href="audit/"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-gauge"/></svg><span>${esc(A.tabLabel || (EN ? 'Audit' : 'فحص'))}</span></a>` : '';
+const auditFooter = auditEnabled && !EN ? `<p><a href="audit/">${esc(c.nav?.audit || 'فحص مجاني')}</a></p>` : '';
+const auditPromo = auditEnabled && !EN ? `    <section class="audit-promo section-wrap section-block" id="audit">
+      <div class="section-heading heading-row">
+        <div>
+          <p class="eyebrow">${esc(A.eyebrow || 'أداة مجانية')}</p>
+          <h2>${esc(A.title1 || 'موقعك بطيء؟')} <span class="muted-heading">${esc(A.title2 || 'اعرف ليه.')}</span></h2>
+        </div>
+        <p class="section-side-copy">${esc(A.lead || '')}</p>
+      </div>
+      <a class="button button-primary" href="audit/">${esc(A.button || 'افحص موقعك مجانًا')} <svg class="icon" aria-hidden="true" focusable="false"><use href="#i-arrow-up-right"/></svg></a>
+    </section>` : '';
 const waMsg = encodeURIComponent(String(c.contact?.waMessage || '').slice(0, 400));
 const waFloat = waOk && c.contact?.waFloat !== false ? `<a class="wa-float" href="https://wa.me/${wa}${waMsg ? '?text=' + waMsg : ''}" target="_blank" rel="noopener noreferrer" aria-label="${attr(c.contact.waFloatLabel || 'واتساب')}"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-wa"/></svg><span>${esc(c.contact.waFloatLabel || 'واتساب')}</span></a>` : '';
 // Visible site version: content.site.version wins, else the VERSION file (the admin app can overwrite content without this key).
@@ -165,6 +181,7 @@ ctx.site = { ...ctx.site, version: ctx.site?.version || fileVersion };
 ctx.contact.number = svcOn ? '05' : '04';
 const raw = {
   servicesSection, blogSection, langToggle: HAS_EN ? (EN ? '<a class="lang-toggle" href="../" hreflang="ar" lang="ar" aria-label="العربية">عربي</a>' : '<a class="lang-toggle" href="en/" hreflang="en" lang="en" aria-label="English">EN</a>') : '', blogHeroBtn: blogOn ? `<a class="button button-quiet blog-btn" href="blog/">${esc(B.title || 'المدونة')} <svg class="icon" aria-hidden="true" focusable="false"><use href="#i-pen"/></svg></a>` : '', blogTab: blogOn ? `<a class="tab-link" href="blog/"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-pen"/></svg><span>${esc(B.title || 'المدونة')}</span></a>` : '', blogFooter: blogOn ? `<p><a href="blog/">${esc(B.title || 'المدونة')}</a></p>` : '', blogNav: blogOn ? `<a class="nav-link" href="blog/">${esc(B.title || 'المدونة')}</a>` : '', servicesNav: svcOn ? `<a class="nav-link" href="#services">${esc(c.nav?.services || 'خدماتي')}</a>` : '', waFloat,
+  auditNav, auditTab, auditFooter, auditPromo,
   projects: projectsHtml, skills: skillsHtml, filters: filtersHtml, social: socialHtml, fontUrl, themeCss,
   whatsappBtn: waOk ? `<a class="contact-email contact-wa" href="https://wa.me/${wa}" target="_blank" rel="noopener noreferrer">${esc(c.contact.whatsappLabel || 'واتساب')}${arrow}</a>` : '',
 };
@@ -185,7 +202,7 @@ if (/\{\{|\}\}/.test(tpl)) throw new Error('unresolved placeholder left in templ
 const BUST = Date.now().toString(36);
 tpl = tpl.replace(/(assets\/(?:STYLING|APPS)\/[\w.-]+\.(?:css|js))/g, `$1?v=${BUST}`);
 if (EN) {
-  tpl = tpl.replace('<html lang="ar" dir="rtl">', HTML_TAG).replace('أنا <b>', "I'm <b>").replace('</b>،', '</b>,').replace('aria-label="تفعيل الوضع الليلي"', 'aria-label="Toggle dark mode"').replace('aria-label="العودة إلى الأعلى"', 'aria-label="Back to top"').replace('aria-label="خلفية"', 'aria-label="Background"').replace(/(["'(])(assets\/|site\.webmanifest)/g, '$1../$2');
+  tpl = tpl.replace('<html lang="ar" dir="rtl">', HTML_TAG).replace('أنا <b>', "I'm <b>").replace('</b>،', '</b>,').replace('aria-label="تفعيل الوضع الليلي"', 'aria-label="Toggle dark mode"').replace('aria-label="العودة إلى الأعلى"', 'aria-label="Back to top"').replace('aria-label="خلفية"', 'aria-label="Background"').replace(/(["'(])(assets\/|site\.webmanifest|audit\/)/g, '$1../$2');
   fs.rmSync(OUT, { recursive: true, force: true }); fs.mkdirSync(OUT, { recursive: true });
 } else {
   fs.rmSync(OUT, { recursive: true, force: true });
@@ -252,6 +269,18 @@ if (blogOn) {
     const paras = String(b.body || '').split(/\n\s*\n/).map((t) => t.trim()).filter(Boolean).map((t) => `<p>${esc(t).replace(/\n/g, '<br>')}</p>`).join('');
     fs.writeFileSync(path.join(dir, 'index.html'), blogShell(`${b.title} | ${c.brand?.name || ''}`, b.summary || '', ['../', B.title || 'المدونة', '../../'],
       `<p class="date">${esc(b.date || '')}</p><h1>${esc(b.title)}</h1><div class="body" style="margin-top:24px">${paras}</div>`));
+  }
+}
+// ---- audit tool + client tracking: inject build-time values into the standalone pages copied from Client/
+if (!EN) {
+  if (!auditEnabled) fs.rmSync(path.join(OUT, 'audit'), { recursive: true, force: true });
+  const inject = { __WORKER_URL__: ctx.contact.workerUrl || '', __WA_NUMBER__: waOk ? wa : '', __FONT_URL__: fontUrl, __THEME_CSS__: themeCss, __BRAND__: c.brand?.name || '', __BUST__: BUST };
+  for (const rel of ['audit/index.html', 'audit/audit.js', 'track/index.html', 'track/track.js']) {
+    const pp = path.join(OUT, rel);
+    if (!fs.existsSync(pp)) continue;
+    let txt = fs.readFileSync(pp, 'utf8');
+    for (const [k, v] of Object.entries(inject)) txt = txt.split(k).join(String(v));
+    fs.writeFileSync(pp, txt);
   }
 }
 if (EN) { console.log('built EN'); process.exit(0); }

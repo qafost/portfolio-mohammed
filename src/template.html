@@ -93,6 +93,7 @@
     <symbol id="i-wa" viewBox="0 0 24 24"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12Z"/><path d="M9.2 8.8c-.4.9-.2 2.2 1.1 3.6 1.4 1.4 2.8 1.9 3.7 1.5l.8-1-1.6-1-.7.6c-.6-.2-1.3-.9-1.6-1.6l.6-.7-1-1.6z"/></symbol>
     <symbol id="i-chat" viewBox="0 0 24 24"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12Z"/></symbol>
     <symbol id="i-grid" viewBox="0 0 24 24"><rect width="7" height="7" x="3" y="3" rx="1.6"/><rect width="7" height="7" x="14" y="3" rx="1.6"/><rect width="7" height="7" x="3" y="14" rx="1.6"/><rect width="7" height="7" x="14" y="14" rx="1.6"/></symbol>
+    <symbol id="i-gauge" viewBox="0 0 24 24"><path d="m13.6 10.4 3.9-3.9"/><path d="M20.5 15.5a9 9 0 1 0-17 0"/><circle cx="12" cy="14" r="1.6"/></symbol>
   </defs>
 </svg>
 
@@ -119,6 +120,7 @@
         <a class="nav-link" href="#skills">{{nav.skills}}</a>
         <a class="nav-link" href="#projects">{{nav.projects}}</a>
         {{{servicesNav}}}
+        {{{auditNav}}}
         {{{blogNav}}}
         <a class="nav-link" href="#contact">{{nav.contact}}</a>
       </nav>
@@ -348,6 +350,7 @@
     </section>
 
     {{{servicesSection}}}
+    {{{auditPromo}}}
     {{{blogSection}}}
 
     <!-- Contact -->
@@ -420,6 +423,7 @@
 
     <p>{{footer.tagline}}</p>
     {{{blogFooter}}}
+    {{{auditFooter}}}
     {{#if site.version}}<p class="site-version" dir="ltr">v{{site.version}}</p>{{/if}}
 
     {{#if availability.enabled}}<a class="availability footer-availability" href="mailto:{{contact.email}}">
@@ -443,6 +447,7 @@
     <a class="tab-link" href="#about"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-user"/></svg><span>{{nav.about}}</span></a>
     <a class="tab-link" href="#skills"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-layers"/></svg><span>{{nav.skills}}</span></a>
     <a class="tab-link" href="#projects"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-grid"/></svg><span>{{nav.projects}}</span></a>
+    {{{auditTab}}}
     <a class="tab-link" href="#contact"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-mail"/></svg><span>{{nav.contact}}</span></a>
     {{{blogTab}}}
   </nav>

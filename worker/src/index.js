@@ -37,6 +37,7 @@ async function init(db) {
     db.prepare('CREATE TABLE IF NOT EXISTS hits (kind TEXT NOT NULL, key TEXT NOT NULL, ts INTEGER NOT NULL)'),
     db.prepare('CREATE INDEX IF NOT EXISTS idx_hits ON hits (kind, key, ts)'),
     db.prepare('CREATE TABLE IF NOT EXISTS visits (ts INTEGER NOT NULL, day TEXT NOT NULL, v TEXT NOT NULL, ref TEXT, dev TEXT, sec TEXT)'),
+    db.prepare('CREATE TABLE IF NOT EXISTS clients (key TEXT PRIMARY KEY, data TEXT NOT NULL, updated INTEGER NOT NULL)'),
     db.prepare('CREATE INDEX IF NOT EXISTS idx_visits_day ON visits (day, v)'),
   ]);
   try { await db.prepare('ALTER TABLE messages ADD COLUMN ai INTEGER NOT NULL DEFAULT 0').run(); } catch (_) { /* column already there */ }
@@ -206,6 +207,22 @@ async function stats(db, now) {
   return { today: t.n || 0, todayUnique: t.u || 0, week: w.n || 0, weekUnique: uw.n || 0, month: m.n || 0, monthUnique: um.n || 0, now: active.n || 0, series, refs, devices: devs, sections: secs, conversations30: msgs.n || 0 };
 }
 
+
+// ---- client project tracking. Each client gets a long random key; the key is the only access.
+const CS = (v, n) => String(v ?? '').trim().slice(0, n);
+const curl_ = (v) => { const x = CS(v, 400); return /^https:\/\/[^\s]+$/.test(x) ? x : ''; };
+function cleanClient(b) {
+  const stages = (Array.isArray(b?.stages) ? b.stages : []).slice(0, 20)
+    .map((x) => ({ t: CS(x?.t, 80), done: !!x?.done, date: CS(x?.date, 20) })).filter((x) => x.t);
+  const files = (Array.isArray(b?.files) ? b.files : []).slice(0, 20)
+    .map((x) => ({ t: CS(x?.t, 100), u: curl_(x?.u) })).filter((x) => x.t && x.u);
+  const invoices = (Array.isArray(b?.invoices) ? b.invoices : []).slice(0, 20)
+    .map((x) => ({ t: CS(x?.t, 100), amount: CS(x?.amount, 60), status: x?.status === 'paid' ? 'paid' : 'due' })).filter((x) => x.t);
+  return { name: CS(b?.name, 80), project: CS(b?.project, 120), note: CS(b?.note, 600), stages, files, invoices, active: b?.active !== false };
+}
+const CLIENT_KEY = /^[A-Za-z0-9_-]{24,64}$/;
+const newClientKey = () => crypto.randomUUID().replace(/-/g, '') + toHex(crypto.getRandomValues(new Uint8Array(6)));
+
 export default {
   async fetch(request, env, ctx) {
     const url = new URL(request.url);
@@ -282,6 +299,20 @@ export default {
       return json({ messages: results }, 200, cors.headers);
     }
 
+    // ---- public: a client reads their own project page (the long random key is the access)
+    if (url.pathname === '/api/client' && request.method === 'GET') {
+      if (!cors.ok) return json({ error: 'forbidden' }, 403, cors.headers);
+      if (await count(db, 'clientget', ipKey, now - 60e3) >= 30) return json({ error: 'rate limited' }, 429, cors.headers);
+      await hit(db, 'clientget', ipKey, now);
+      const key = String(url.searchParams.get('key') || '');
+      if (!CLIENT_KEY.test(key)) return json({ error: 'not found' }, 404, cors.headers);
+      const row = await db.prepare('SELECT data, updated FROM clients WHERE key = ?1').bind(key).first();
+      let data = null;
+      try { data = row ? JSON.parse(row.data) : null; } catch (_) { data = null; }
+      if (!data || data.active === false) return json({ error: 'not found' }, 404, cors.headers);
+      return json({ client: data, updated: row.updated }, 200, cors.headers);
+    }
+
     // ---- private: owner only
     if (url.pathname.startsWith('/api/')) {
       if (!cors.ok && request.headers.get('Origin')) return json({ error: 'forbidden' }, 403, cors.headers);
@@ -296,6 +327,34 @@ export default {
         return json({ topic: String(env.NTFY_TOPIC || ''), server: String(env.NTFY_SERVER || 'https://ntfy.sh') }, 200, cors.headers);
       }
       if (url.pathname === '/api/stats' && request.method === 'GET') return json(await stats(db, now), 200, cors.headers);
+
+      if (url.pathname === '/api/clients' && request.method === 'GET') {
+        const { results } = await db.prepare('SELECT key, data, updated FROM clients ORDER BY updated DESC LIMIT 200').all();
+        const clients = [];
+        for (const r of results) { try { clients.push({ key: r.key, updated: r.updated, ...JSON.parse(r.data) }); } catch (_) { /* skip broken row */ } }
+        return json({ clients }, 200, cors.headers);
+      }
+      if (url.pathname === '/api/client/save' && request.method === 'POST') {
+        let b;
+        try { b = await request.json(); } catch (_) { return json({ error: 'bad json' }, 400, cors.headers); }
+        if (await count(db, 'clientsave', ipKey, now - 3600e3) >= 120) return json({ error: 'rate limited' }, 429, cors.headers);
+        await hit(db, 'clientsave', ipKey, now);
+        const data = cleanClient(b?.data);
+        if (!data.name) return json({ error: 'name required' }, 400, cors.headers);
+        let key = String(b?.key || '');
+        if (key && !CLIENT_KEY.test(key)) return json({ error: 'bad key' }, 400, cors.headers);
+        if (!key) key = newClientKey();
+        await db.prepare('INSERT INTO clients (key, data, updated) VALUES (?1, ?2, ?3) ON CONFLICT(key) DO UPDATE SET data = excluded.data, updated = excluded.updated').bind(key, JSON.stringify(data), now).run();
+        return json({ ok: true, key }, 200, cors.headers);
+      }
+      if (url.pathname === '/api/client/delete' && request.method === 'POST') {
+        let b;
+        try { b = await request.json(); } catch (_) { return json({ error: 'bad json' }, 400, cors.headers); }
+        const key = String(b?.key || '');
+        if (!CLIENT_KEY.test(key)) return json({ error: 'bad key' }, 400, cors.headers);
+        await db.prepare('DELETE FROM clients WHERE key = ?1').bind(key).run();
+        return json({ ok: true }, 200, cors.headers);
+      }
       if (url.pathname === '/api/messages' && request.method === 'GET') {
         const { results } = await db.prepare('SELECT id, vid, name, contact, body, ts, read, from_owner, ai FROM messages ORDER BY ts DESC LIMIT 500').all();
         const unread = results.filter((r) => !r.read && !r.from_owner).length;

@@ -352,7 +352,8 @@
     "skills": "Tools",
     "projects": "Work",
     "contact": "Contact",
-    "services": "Services"
+    "services": "Services",
+    "audit": "Free audit"
   },
   "ui": {
     "skip": "Skip to content",
@@ -464,5 +465,9 @@
         "price": ""
       }
     ]
+  },
+  "audit": {
+    "enabled": true,
+    "tabLabel": "Audit"
   }
 }
