@@ -154,7 +154,7 @@ async function runAudit(target) {
   if (j.error === 'down') throw new Error('down');
   if (!j.ok) throw new Error('bad');
   return {
-    scores: CAT_LABELS.map(([k, label]) => ({ label, score: j.scores[k] ?? 0 })),
+    scores: CAT_LABELS.map(([k, label]) => ({ label, score: j.scores[k === 'best-practices' ? 'best' : k] ?? 0 })),
     issues: buildWorkerIssues(j),
   };
 }
