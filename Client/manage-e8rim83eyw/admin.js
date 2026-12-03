@@ -135,14 +135,15 @@ function viewHome() {
   const shown = (content.projects.items || []).filter((p) => p.visible !== false).length;
   root.append(el('div', { class: 'hero-card' }, el('h2', { text: `أهلًا ${content.brand?.name || ''}` }),
     el('p', { text: dirty() ? 'عندك تعديلات لسه ما اتنشرتش.' : 'كل حاجة منشورة ومحدّثة.' }),
-    el('div', { class: 'row' }, el('button', { class: 'btn', type: 'button', onclick: () => go('publish') }, dirty() ? 'نشر التعديلات' : 'صفحة النشر'),
-      el('a', { class: 'btn', href: '../', target: '_blank', rel: 'noopener', text: 'افتح الموقع' }))));
+    el('div', { class: 'row' }, el('button', { class: 'btn sm primary', type: 'button', onclick: () => go('publish') }, dirty() ? 'نشر التعديلات' : 'صفحة النشر'),
+      el('a', { class: 'btn sm', href: '../', target: '_blank', rel: 'noopener', text: 'افتح الموقع' }))));
   const stat = (n, l, t) => el('button', { class: 'stat', type: 'button', onclick: () => go(t) }, el('b', { text: String(n) }), el('span', { text: l }));
   root.append(el('div', { class: 'stats' }, stat(shown, 'مشروع ظاهر', 'projects'), stat(wUrl() ? unread : '-', 'رسالة جديدة', 'inbox'), stat(content.skills?.items?.length || 0, 'أداة', 'content')));
   const q = (k, label, to) => el('button', { type: 'button', onclick: () => go(to || k) }, el('i', {}, svgIcon(k)), label);
   root.append(el('div', { class: 'quick' }, q('content', 'تعديل النصوص'), q('projects', 'المشاريع'), q('theme', 'الألوان والخط'), q('images', 'الصور'), q('clients', 'العملاء'), q('cleaner', 'تنضيف صورة منتج', 'images')));
   return root;
 }
+function doLogout() { if (!dirty() || confirm('فيه تعديلات غير منشورة. تسجيل الخروج؟ (هيتمسح التوكن من الجهاز ده)')) { forget(); location.reload(); } }
 function go(k) { tab = k; sheetOpen = false; render(); window.scrollTo(0, 0); }
 function viewContent() {
   const root = el('div');
@@ -641,13 +642,16 @@ function render() {
   const title = (TABS.find((x) => x[0] === tab) || [])[1] || '';
   app.replaceChildren(
     el('div', { class: 'top' }, el('div', { class: 'mark' }, svgIcon('content')), el('h1', {}, 'لوحة التحكم', el('small', { text: title })), el('span', { class: 'dirty', id: 'dirty', text: 'غير منشور', hidden: !dirty() }),
-      el('button', { class: 'btn sm ghost', type: 'button', onclick: () => { if (!dirty() || confirm('فيه تعديلات غير منشورة. تسجيل الخروج؟ (هيتمسح التوكن من الجهاز ده)')) { forget(); location.reload(); } } }, 'خروج')),
+      el('button', { class: 'btn sm ghost', type: 'button', onclick: doLogout }, 'خروج')),
     el('div', { class: 'wrap' }, views[tab]()),
     ...(dirty() && tab !== 'publish' ? [pubBar()] : []),
     el('nav', { class: 'tabs', role: 'tablist' },
+      el('div', { class: 'brand' }, el('div', { class: 'mark' }, svgIcon('content')), el('div', { class: 'brand-t' }, el('b', { text: 'لوحة التحكم' }), el('span', { text: content.brand?.name || '' }))),
       TABS.filter(([k]) => MAIN_TABS.includes(k)).map(([k, lb]) => tabBtn(k, lb)),
       el('button', { class: 'more-btn', 'aria-selected': String(MORE_TABS.includes(tab)), 'aria-haspopup': 'dialog', onclick: () => { sheetOpen = true; render(); } }, el('b', {}, svgIcon('more')), 'المزيد'),
-      TABS.filter(([k]) => MORE_TABS.includes(k)).map(([k, lb]) => { const b = tabBtn(k, lb); b.classList.add('extra'); return b; })),
+      el('div', { class: 'nav-label', text: 'الأقسام' }),
+      TABS.filter(([k]) => MORE_TABS.includes(k)).map(([k, lb]) => { const b = tabBtn(k, lb); b.classList.add('extra'); return b; }),
+      el('div', { class: 'rail-foot' }, el('button', { class: 'btn sm ghost', type: 'button', onclick: doLogout }, 'خروج'))),
     ...(sheetOpen ? [moreSheet()] : []));
   if (keep && tab !== 'theme') window.scrollTo(0, keep);
 }
