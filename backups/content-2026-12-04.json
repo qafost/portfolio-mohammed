@@ -1,0 +1,491 @@
+{
+  "projects": {
+    "items": [
+      {
+        "tech": [
+          "html",
+          "css",
+          "js"
+        ],
+        "name": "E-Commerce Jolt",
+        "type": "واجهة متجر إلكتروني",
+        "desc": "واجهة متجر إلكتروني بتصميم متجاوب وتنقّل واضح، تعرض المنتجات بشكل مرتب على مختلف الأجهزة.",
+        "tags": [
+          "HTML",
+          "CSS",
+          "JavaScript"
+        ],
+        "demo": "https://qafost.github.io/E-commerce-Jolt/",
+        "github": "https://github.com/qafost/E-commerce-Jolt",
+        "badge": "لقطة من الموقع المنشور",
+        "host": "qafost.github.io/E-commerce-Jolt",
+        "shots": [
+          "assets/MEDIA/p-jolt-1.webp",
+          "assets/MEDIA/p-jolt-2.webp"
+        ],
+        "phone": "",
+        "phoneW": 780,
+        "phoneH": 1520,
+        "visible": true,
+        "problem": "",
+        "role": "",
+        "result": ""
+      },
+      {
+        "tech": [
+          "html",
+          "css",
+          "js"
+        ],
+        "name": "متجر ابن أيوب للهدايا",
+        "type": "متجر هدايا وتحف",
+        "desc": "متجر إلكتروني للهدايا والتحف الفنية، يشمل تسجيل الدخول عبر Supabase وسلة تسوق ولوحة تحكم وتصميمًا متجاوبًا.",
+        "tags": [
+          "HTML",
+          "CSS",
+          "JavaScript",
+          "Supabase"
+        ],
+        "demo": "https://ibn-ayounb.pages.dev/",
+        "github": "https://github.com/qafost/Ibn-Ayoub-E-commerce",
+        "badge": "لقطة من الموقع المنشور",
+        "host": "qafost.github.io/Ibn-Ayoub-E-commerce",
+        "shots": [
+          "assets/MEDIA/u-mx3wv4x0-qu6.webp",
+          "assets/MEDIA/u-mx3wv8e8-fqd.webp"
+        ],
+        "phone": "assets/MEDIA/u-mx3wvaow-47x.webp",
+        "phoneW": 314,
+        "phoneH": 677,
+        "visible": true,
+        "problem": "",
+        "role": "",
+        "result": ""
+      },
+      {
+        "tech": [
+          "ts",
+          "js"
+        ],
+        "name": "منصة المدرب الذكي ODIN",
+        "type": "واجهة عربية وذكاء اصطناعي",
+        "desc": "صفحة هبوط وصفحة دردشة، مع رفع صورة لاستخراج النص منها (OCR) وتحليله عبر خدمة Ollama.",
+        "tags": [
+          "TypeScript",
+          "JavaScript",
+          "Node.js"
+        ],
+        "demo": "https://qafost.github.io/odin--games/",
+        "github": "https://github.com/qafost/odin--games",
+        "badge": "لقطة من الموقع المنشور",
+        "host": "odin-games.vercel.app",
+        "shots": [
+          "assets/MEDIA/u-mx3yx0hr-91k.webp",
+          "assets/MEDIA/p-odin-2.webp"
+        ],
+        "phone": "assets/MEDIA/u-mx3yx6c8-djo.webp",
+        "phoneW": 312,
+        "phoneH": 671,
+        "visible": true,
+        "problem": "",
+        "role": "",
+        "result": ""
+      },
+      {
+        "tech": [
+          "ts"
+        ],
+        "name": "مشروع إسلام عكاشة",
+        "type": "متجر ولوحة تحكم",
+        "desc": "واجهة متجر ولوحة تحكم لمشروع إسلام عكاشة، مكتوبة بـ TypeScript.",
+        "tags": [
+          "TypeScript"
+        ],
+        "demo": "https://eslam-okasha.vercel.app",
+        "github": "https://github.com/qafost/Project-EO",
+        "badge": "لقطة من الموقع المنشور",
+        "host": "eslam-okasha.vercel.app",
+        "shots": [
+          "assets/MEDIA/p-eo-1.webp"
+        ],
+        "phone": "assets/MEDIA/p-eo-m.webp",
+        "phoneW": 780,
+        "phoneH": 1240,
+        "visible": true,
+        "problem": "",
+        "role": "",
+        "result": ""
+      },
+      {
+        "tech": [
+          "ts"
+        ],
+        "name": "Sglha | سجّلها",
+        "type": "تطبيق ملاحظات",
+        "desc": "منصة ملاحظات بالذكاء الاصطناعي، فكرتها أن ترسل رسالتك عبر واتساب فتتحوّل إلى ملاحظة منظمة.",
+        "tags": [
+          "TypeScript",
+          "React",
+          "AI"
+        ],
+        "demo": "",
+        "github": "https://github.com/qafost/Sglha",
+        "badge": "هيكل الكود (بدون واجهة)",
+        "host": "src/",
+        "shots": [
+          "assets/MEDIA/p-sglha-1.webp"
+        ],
+        "phone": "",
+        "phoneW": 780,
+        "phoneH": 1520,
+        "visible": true,
+        "problem": "",
+        "role": "",
+        "result": ""
+      },
+      {
+        "tech": [
+          "html",
+          "css",
+          "js"
+        ],
+        "name": "مكتب إسلام عكاشة",
+        "type": "موقع تعريفي",
+        "desc": "موقع تعريفي بسيط لمكتب جملة، يعرض حالة المكتب ومواعيده وروابط التواصل. ويتضمن الكود شاتًا صغيرًا للرد على استفسارات العملاء.",
+        "tags": [
+          "HTML",
+          "CSS",
+          "JavaScript"
+        ],
+        "demo": "",
+        "github": "https://github.com/qafost/eslam-okasha-maps",
+        "badge": "لقطة من تشغيل المشروع محليًا",
+        "host": "",
+        "shots": [],
+        "phone": "assets/MEDIA/p-maps-m.webp",
+        "phoneW": 780,
+        "phoneH": 1520,
+        "visible": true,
+        "problem": "",
+        "role": "",
+        "result": ""
+      },
+      {
+        "tech": [
+          "cpp"
+        ],
+        "name": "Nujz",
+        "type": "لغة برمجة تعليمية",
+        "desc": "لغة برمجة تعليمية مبنية بلغة <span dir=\"ltr\">C++</span>، تقوم على فكرة «البرمجة العاطفية»، حيث يكون للمتغيرات مشاعر.",
+        "tags": [
+          "C++"
+        ],
+        "demo": "",
+        "github": "https://github.com/qafost/compiler-nujz",
+        "badge": "ناتج التشغيل في الطرفية",
+        "host": "terminal",
+        "shots": [
+          "assets/MEDIA/p-nujz-1.webp"
+        ],
+        "phone": "",
+        "phoneW": 780,
+        "phoneH": 1520,
+        "visible": true,
+        "problem": "",
+        "role": "",
+        "result": ""
+      },
+      {
+        "tech": [
+          "python"
+        ],
+        "name": "qavento-AI",
+        "type": "نموذج دردشة",
+        "desc": "مشروع بايثون يبني نموذج دردشة ويدرّبه على النص الموجود في ملف البيانات. مخصص لنظام لينكس.",
+        "tags": [
+          "Python",
+          "AI"
+        ],
+        "demo": "",
+        "github": "https://github.com/qafost/qavento-AI",
+        "badge": "شاشة التشغيل في الطرفية",
+        "host": "terminal",
+        "shots": [
+          "assets/MEDIA/p-qav-1.webp"
+        ],
+        "phone": "",
+        "phoneW": 780,
+        "phoneH": 1520,
+        "visible": true,
+        "problem": "",
+        "role": "",
+        "result": ""
+      }
+    ],
+    "allLabel": "الكل",
+    "filters": [
+      {
+        "key": "html",
+        "label": "HTML"
+      },
+      {
+        "key": "css",
+        "label": "CSS"
+      },
+      {
+        "key": "js",
+        "label": "JavaScript"
+      },
+      {
+        "key": "ts",
+        "label": "TypeScript"
+      },
+      {
+        "key": "python",
+        "label": "Python"
+      },
+      {
+        "key": "cpp",
+        "label": "C++"
+      }
+    ],
+    "eyebrow": "أعمالي",
+    "title1": "مشاريع",
+    "title2": "نفّذتها بنفسي.",
+    "counterLabel": "مشاريع",
+    "filterAria": "تصفية المشاريع",
+    "nextEyebrow": "مشروعك القادم",
+    "nextTitle": "لديك فكرة؟ لنبدأ بها.",
+    "projectWord": "مشروع",
+    "siteLabel": "الموقع",
+    "codeLabel": "الكود",
+    "previewAria": "معاينة",
+    "detailLabel": "التفاصيل",
+    "backLabel": "كل الأعمال",
+    "problemLabel": "المشكلة",
+    "roleLabel": "اللي عملته",
+    "resultLabel": "النتيجة",
+    "techLabel": "التقنيات"
+  },
+  "skills": {
+    "items": [
+      {
+        "icon": "i-code",
+        "name": "HTML5",
+        "desc": "بناء صفحات منظمة وواضحة"
+      },
+      {
+        "icon": "i-layers",
+        "name": "CSS3",
+        "desc": "تنسيق صفحات يتكيّف مع حجم الشاشة"
+      },
+      {
+        "icon": "i-braces",
+        "name": "JavaScript",
+        "desc": "إضافة التفاعل والحركة للصفحة"
+      },
+      {
+        "icon": "i-devices",
+        "name": "Responsive",
+        "desc": "مواقع تعمل على الموبايل والتابلت والكمبيوتر"
+      },
+      {
+        "icon": "i-git",
+        "name": "Git & GitHub",
+        "desc": "حفظ الأكواد وتنظيم العمل"
+      },
+      {
+        "icon": "i-pen",
+        "name": "UI / UX",
+        "desc": "واجهات بسيطة ومريحة للمستخدم"
+      }
+    ],
+    "eyebrow": "ما أستخدمه",
+    "title1": "أدواتي",
+    "title2": "في العمل.",
+    "side": "هذه الأدوات التي أعتمد عليها في بناء المواقع.",
+    "note": "وأتعلم المزيد باستمرار."
+  },
+  "social": {
+    "github": "https://github.com/qafost",
+    "linkedin": "https://www.linkedin.com/in/qafost"
+  },
+  "seo": {
+    "title": "محمد خالد | مطوّر واجهات أمامية",
+    "description": "معرض أعمال محمد خالد، مطوّر واجهات أمامية. أبني مواقع واضحة وسهلة الاستخدام وتعمل على مختلف الأجهزة.",
+    "ogDescription": "مطوّر واجهات أمامية. أبني مواقع بسيطة وواضحة وتعمل على مختلف الأجهزة.",
+    "siteName": "Mohammed Khaled Portfolio"
+  },
+  "site": {
+    "url": "https://qafost.github.io/portfolio-mohammed/"
+  },
+  "images": {
+    "logo": "assets/IMAGES/٢٠٢٥٠٩٠٢_١٤٥٧٥٧.jpg",
+    "portrait": "assets/IMAGES/u-mx4p5lel-td7.webp",
+    "portraitAlt": "صورة محمد خالد",
+    "logoAlt": "شعار محمد خالد",
+    "portraitW": 1600,
+    "portraitH": 1781
+  },
+  "brand": {
+    "homeAria": "محمد خالد، الصفحة الرئيسية",
+    "nameEn": "Mohammed Khaled",
+    "role": "مطوّر واجهات أمامية",
+    "name": "محمد خالد "
+  },
+  "hero": {
+    "contactBtn": "تواصل معي",
+    "projectsBtn": "شاهد أعمالي",
+    "line1": "أبني مواقع",
+    "line2": "بسيطة وواضحة",
+    "line3": "وممتعة في الاستخدام.",
+    "description": "أحوّل التصاميم إلى مواقع سهلة الاستخدام، تعمل جيدًا على الموبايل والتابلت والكمبيوتر."
+  },
+  "footer": {
+    "tagline": "تصميم وبرمجة محمد خالد.",
+    "emailLabel": "Email"
+  },
+  "nav": {
+    "home": "الرئيسية",
+    "about": "عني",
+    "skills": "أدواتي",
+    "projects": "أعمالي",
+    "contact": "تواصل",
+    "services": "خدماتي",
+    "audit": "فحص مجاني"
+  },
+  "ui": {
+    "skip": "انتقل إلى المحتوى",
+    "navAria": "التنقل الرئيسي",
+    "tabAria": "تنقل سريع"
+  },
+  "availability": {
+    "enabled": true,
+    "short": "متاح للعمل",
+    "long": "متاح للعمل — أستقبل مشاريع جديدة"
+  },
+  "about": {
+    "eyebrow": "نبذة عني",
+    "title1": "أهتم بالتفاصيل،",
+    "title2": "لأنها تصنع الفرق.",
+    "lead": "أحب أن يكون الموقع واضحًا وسريعًا ومريحًا لمن يستخدمه.",
+    "copy": "أعمل على تحويل الأفكار والتصاميم إلى صفحات ويب كاملة، وأعتني بالتفاصيل الصغيرة التي تحسّن التجربة. أتعلم كل يوم، وأحب العمل مع أشخاص يريدون بناء منتجات رقمية جيدة.",
+    "link": "شاركني فكرتك",
+    "stat1": "مشاريع معروضة",
+    "stat2": "أدوات أعمل بها",
+    "stat3": "أتعلم وأتطور مع كل مشروع."
+  },
+  "bands": {
+    "deskAlt": "لابتوب بجانب نبتة على مكتب",
+    "deskAria": "أجواء العمل",
+    "eyebrow": "كيف أحب أن أعمل",
+    "quote1": "مساحة هادئة، وتفاصيل مرتبة،\nوكود واضح.",
+    "quote2": "أتعلم كل يوم،\nوأبني بهدوء.",
+    "leafAlt": "ورقة نبات خضراء عن قرب"
+  },
+  "contact": {
+    "eyebrow": "تواصل معي",
+    "title1": "لنتحدث عن",
+    "title2": "فكرتك.",
+    "text": "اكتب لي عن مشروعك أو أي سؤال لديك، وسأسعد بالتواصل معك.",
+    "email": "qafost@gmail.com",
+    "labelName": "الاسم",
+    "phName": "اسمك",
+    "labelEmail": "البريد الإلكتروني",
+    "labelMessage": "الرسالة",
+    "phMessage": "اكتب رسالتك هنا...",
+    "submit": "إرسال الرسالة",
+    "hint": "سيفتح تطبيق البريد في جهازك لإرسال الرسالة.",
+    "whatsapp": "201122499841",
+    "whatsappLabel": "تواصل عبر واتساب",
+    "workerUrl": "https://portfolio-inbox.qavento-ltd.workers.dev",
+    "okMsg": "وصلتني رسالتك، شكرًا. سيرد عليك المساعد الآلي في المحادثة الآن، وأرد أنا بنفسي قريبًا.",
+    "errMsg": "تعذّر الإرسال الآن. جرّب مرة أخرى أو راسلني على البريد.",
+    "hintWorker": "رسالتك تصلني مباشرة وسأرد عليك.",
+    "waFloat": false,
+    "waFloatLabel": "واتساب",
+    "waMessage": "السلام عليكم، شفت البورتفوليو بتاعك وحابب أتكلم معاك بخصوص مشروع."
+  },
+  "theme": {
+    "font": "IBM Plex Sans Arabic",
+    "light": {
+      "bg": "#f4f1ea",
+      "bg2": "#ebe7dd",
+      "text": "#161815",
+      "muted": "#5d6159",
+      "accent": "#2c5a45",
+      "onAccent": "#f4f1ea"
+    },
+    "dark": {
+      "bg": "#121311",
+      "bg2": "#1a1c19",
+      "text": "#efede6",
+      "muted": "#a3a69d",
+      "accent": "#a6d6bb",
+      "onAccent": "#0f1a14"
+    }
+  },
+  "version": 28,
+  "chat": {
+    "enabled": false,
+    "title": "تحدث معي",
+    "sub": "اكتب رسالتك وهرد عليك هنا",
+    "placeholder": "اكتب رسالتك...",
+    "send": "إرسال",
+    "nameLabel": "اسمك (اختياري)",
+    "openAria": "فتح المحادثة",
+    "closeAria": "إغلاق",
+    "error": "تعذّر الإرسال، جرّب مرة أخرى.",
+    "replyLabel": "محمد"
+  },
+  "services": {
+    "enabled": true,
+    "eyebrow": "خدماتي",
+    "title1": "إيه اللي",
+    "title2": "أقدر أعمله.",
+    "side": "الأسعار تقريبية وبتتحدد بعد ما نتكلم عن التفاصيل.",
+    "priceLabel": "السعر",
+    "priceOnRequest": "حسب المشروع",
+    "cta": "اطلب عرض سعر",
+    "items": [
+      {
+        "name": "موقع تعريفي أو بورتفوليو",
+        "desc": "صفحة أو أكتر بتعرّف بيك أو بنشاطك، سريعة ومتجاوبة مع الموبايل.",
+        "price": ""
+      },
+      {
+        "name": "واجهة متجر إلكتروني",
+        "desc": "تصميم وتنفيذ واجهة المتجر: المنتجات والتصفية والسلة.",
+        "price": ""
+      },
+      {
+        "name": "تعديل وتحسين موقع قائم",
+        "desc": "إصلاح مشاكل التصميم والسرعة وتحسين التجربة على الموبايل.",
+        "price": ""
+      }
+    ]
+  },
+  "blog": {
+    "items": [
+      {
+        "title": "جديد في أول مقال",
+        "date": "01-12-2026",
+        "slug": "my-first-post",
+        "summary": "Tiktok",
+        "body": "اهلا بيكم في مدونتي الخاص"
+      }
+    ],
+    "enabled": true,
+    "title": "ملحاظاتي",
+    "intro": "اهلا بك في مدونتي الخاص"
+  },
+  "audit": {
+    "enabled": true,
+    "eyebrow": "أداة مجانية",
+    "tabLabel": "فحص",
+    "title1": "موقعك بطيء؟",
+    "title2": "اعرف ليه.",
+    "lead": "أداة الفحص المجانية بتقيس سرعة موقعك وسيوه وتجربته على الموبايل، وبتطلعلك أهم المشاكل وطريقة حلها في أقل من دقيقة.",
+    "button": "افحص موقعك مجانًا"
+  }
+}
