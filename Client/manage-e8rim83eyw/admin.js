@@ -80,6 +80,7 @@ const SCHEMA = [
   ['عني', [['about.eyebrow', 'عنوان صغير'], ['about.title1', 'العنوان: الجزء 1'], ['about.title2', 'العنوان: الجزء 2 (خافت)'], ['about.lead', 'الجملة الأولى', 'area'], ['about.copy', 'النص', 'area'], ['about.link', 'نص الرابط'], ['about.stat1', 'إحصائية 1 (الرقم تلقائي)'], ['about.stat2', 'إحصائية 2 (الرقم تلقائي)'], ['about.stat3', 'إحصائية 3']]],
   ['الصور بين الأقسام', [['bands.eyebrow', 'عنوان صغير'], ['bands.quote1', 'العبارة الأولى', 'area'], ['bands.quote2', 'العبارة الثانية', 'area']]],
   ['الأدوات', [['skills.eyebrow', 'عنوان صغير'], ['skills.title1', 'العنوان: الجزء 1'], ['skills.title2', 'العنوان: الجزء 2'], ['skills.side', 'نص جانبي', 'area'], ['skills.note', 'ملاحظة أسفل الأدوات']]],
+  ['الخدمات', [['services.enabled', 'إظهار قسم الخدمات', 'bool'], ['services.eyebrow', 'عنوان صغير'], ['services.title1', 'العنوان: الجزء 1'], ['services.title2', 'العنوان: الجزء 2 (خافت)'], ['services.side', 'نص جانبي', 'area'], ['services.priceLabel', 'كلمة السعر'], ['services.priceOnRequest', 'السعر الافتراضي (لو السعر فاضي)'], ['services.cta', 'نص الرابط في كل خدمة']]],
   ['عناوين قسم المشاريع', [['projects.eyebrow', 'عنوان صغير'], ['projects.title1', 'العنوان: الجزء 1'], ['projects.title2', 'العنوان: الجزء 2'], ['projects.counterLabel', 'كلمة العدّاد'], ['projects.allLabel', 'زر "الكل"'], ['projects.nextEyebrow', 'بطاقة "مشروعك القادم": صغير'], ['projects.nextTitle', 'بطاقة "مشروعك القادم": عنوان'], ['projects.siteLabel', 'زر الموقع'], ['projects.codeLabel', 'زر الكود'], ['projects.projectWord', 'كلمة "مشروع"']]],
   ['التواصل', [['contact.email', 'البريد الإلكتروني', 'email'], ['contact.whatsapp', 'رقم واتساب (أرقام فقط مع كود الدولة، مثال 2010xxxxxxx)', 'tel'], ['contact.whatsappLabel', 'نص زر واتساب'], ['contact.eyebrow', 'عنوان صغير'], ['contact.title1', 'العنوان: الجزء 1'], ['contact.title2', 'العنوان: الجزء 2'], ['contact.text', 'النص', 'area'], ['contact.labelName', 'حقل الاسم'], ['contact.phName', 'مثال الاسم'], ['contact.labelEmail', 'حقل البريد'], ['contact.labelMessage', 'حقل الرسالة'], ['contact.phMessage', 'مثال الرسالة'], ['contact.submit', 'زر الإرسال'], ['contact.hint', 'ملاحظة تحت الزر (بدون صندوق الرسائل)'], ['contact.hintWorker', 'ملاحظة تحت الزر (مع صندوق الرسائل)'], ['contact.okMsg', 'رسالة النجاح'], ['contact.errMsg', 'رسالة الخطأ']]],
   ['الإصدار والمدونة', [['site.version', 'رقم الإصدار (يظهر فوق في الموقع، مثال 3.2.4)'], ['blog.enabled', 'إظهار المدونة', 'bool'], ['blog.title', 'عنوان المدونة'], ['blog.empty', 'نص لما مفيش مقالات', 'area']]],
@@ -151,6 +152,7 @@ function viewContent() {
     const body = el('div', { class: 'body' }, fields.map(([p, label, type]) => field(label, getp(content, p), (v) => setp(content, p, v), type)));
     if (title === 'الأدوات') body.append(skillsEditor());
     if (title === 'عناوين قسم المشاريع') body.append(filtersEditor());
+    if (title === 'الخدمات') body.append(servicesEditor());
     root.append(el('details', { class: 'group', ...(i === 0 ? { open: true } : {}) }, el('summary', { text: title }), body));
   });
   return root;
@@ -167,6 +169,27 @@ function skillsEditor() {
           el('button', { class: 'btn sm danger', type: 'button', onclick: () => { if (confirm('حذف هذه الأداة؟')) { content.skills.items.splice(i, 1); draw(); refreshBar(); } } }, 'حذف'))));
     });
     box.append(el('button', { class: 'btn sm', type: 'button', onclick: () => { content.skills.items.push({ icon: 'i-code', name: 'أداة جديدة', desc: 'وصف قصير' }); draw(); refreshBar(); } }, '+ إضافة أداة'));
+  }; draw(); return box;
+}
+function servicesEditor() {
+  const box = el('div'); const draw = () => {
+    content.services = content.services || {}; content.services.items = content.services.items || [];
+    box.replaceChildren(el('h3', { style: 'margin-top:16px', text: 'الخدمات المعروضة' }),
+      el('p', { class: 'hint', text: 'كل خدمة بطاقة في الموقع. لو السعر فاضي بتظهر «' + (content.services.priceOnRequest || 'حسب المشروع') + '».' }));
+    content.services.items.forEach((sv, i) => {
+      box.append(el('div', { class: 'card', style: 'max-width:none;padding:12px' },
+        field('اسم الخدمة', sv.name, (v) => { sv.name = v; refreshBar(); }),
+        field('الوصف', sv.desc, (v) => { sv.desc = v; refreshBar(); }, 'area'),
+        field('السعر أو النطاق (اختياري)', sv.price, (v) => { sv.price = v; refreshBar(); }),
+        el('div', { class: 'row', style: 'margin-top:8px' },
+          el('button', { class: 'btn sm', type: 'button', 'aria-label': 'فوق', onclick: () => { move(content.services.items, i, -1); draw(); refreshBar(); } }, '↑'),
+          el('button', { class: 'btn sm', type: 'button', 'aria-label': 'تحت', onclick: () => { move(content.services.items, i, 1); draw(); refreshBar(); } }, '↓'),
+          el('button', { class: 'btn sm danger', type: 'button', onclick: () => { if (confirm('حذف هذه الخدمة؟')) { content.services.items.splice(i, 1); draw(); refreshBar(); } } }, 'حذف'))));
+    });
+    box.append(el('button', { class: 'btn sm', type: 'button', onclick: () => {
+      content.services.items.push({ name: 'خدمة جديدة', desc: 'وصف الخدمة', price: '' });
+      draw(); refreshBar();
+    } }, '+ إضافة خدمة'));
   }; draw(); return box;
 }
 function filtersEditor() {
@@ -197,7 +220,7 @@ function viewProjects() {
       root.append(card);
     });
     root.append(el('button', { class: 'btn primary', type: 'button', onclick: () => {
-      content.projects.items.push({ name: 'مشروع جديد', type: 'نوع المشروع', desc: 'وصف المشروع', tags: [], tech: [], demo: '', github: '', badge: 'لقطة من الموقع المنشور', host: '', shots: [], phone: '', phoneW: 780, phoneH: 1520, visible: true });
+      content.projects.items.push({ name: 'مشروع جديد', type: 'نوع المشروع', desc: 'وصف المشروع', problem: '', role: '', result: '', tags: [], tech: [], demo: '', github: '', badge: 'لقطة من الموقع المنشور', host: '', shots: [], phone: '', phoneW: 780, phoneH: 1520, visible: true });
       openProj = content.projects.items.length - 1; draw(); refreshBar();
     } }, '+ إضافة مشروع'));
   }; draw(); return root;
@@ -209,6 +232,12 @@ function projectForm(p, i, redraw) {
     field('التقنيات المعروضة (افصل بفاصلة)', (p.tags || []).join('، '), (v) => { p.tags = v.split(/[,،]/).map((x) => x.trim()).filter(Boolean); }),
     f('رابط الموقع (اختياري)', 'demo', 'url'), f('رابط الكود على GitHub (اختياري)', 'github', 'url'),
     f('نص شريط المتصفح (اختياري)', 'host'), f('شارة الصورة', 'badge'));
+  // تفاصيل صفحة المشروع (/p/<slug>/) — نفس مفاتيح content.json
+  b.append(el('h3', { style: 'margin-top:16px', text: 'تفاصيل صفحة المشروع' }),
+    el('p', { class: 'hint', text: 'تظهر في صفحة المشروع لوحده. لو سيبتها فاضية الصفحة بتعرض الاسم والوصف والصور بس.' }),
+    f('المشكلة', 'problem', 'area'), el('p', { class: 'hint', text: 'مثال: الزوار مش لاقيين المنتجات بسرعة، والموقع بطيء على الموبايل.' }),
+    f('اللي عملته', 'role', 'area'), el('p', { class: 'hint', text: 'مثال: رتّبت صفحة المنتجات، ضفت تصفية وبحث، وحسّنت سرعة التحميل.' }),
+    f('النتيجة', 'result', 'area'), el('p', { class: 'hint', text: 'مثال: الزائر بيوصل للمنتج في خطوتين بدل خمسة.' }));
   const techs = el('div', { class: 'chips', style: 'margin-top:6px' });
   content.projects.filters.forEach((fl) => {
     const cb = el('input', { type: 'checkbox' }); cb.checked = (p.tech || []).includes(fl.key);
