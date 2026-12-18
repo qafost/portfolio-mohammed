@@ -1,5 +1,16 @@
 # AI.md — Guide for AI agents working on portfolio-mohammed
 
+> **⚠️ This file is out of date (Nov 2026 snapshot).** The site is no longer one
+> hand-written `Client/index.html`. It is generated: `node build/render.mjs` reads
+> `content/content.json` (Arabic), `content/content.en.json` (English) and
+> `src/template.html`, copies the standalone pages from `Client/` (`audit/`,
+> `track/`, `manage-*/`), and writes `dist/`. GitHub Actions
+> (`.github/workflows/pages.yml`) runs that on every push to `main` and deploys
+> `dist/` to Pages. So: edit **content JSON for copy/data**, `src/template.html`
+> for markup, `build/render.mjs` for anything structural, `Client/assets/**` for
+> CSS/JS. Never edit `dist/`. The file map, line numbers and "no build step"
+> claims below describe the Nov 2026 version and will mislead you.
+
 Read this file before you change anything in this repository. It explains what the
 project is, how every file and section works, where each value lives, what is
 already broken or unfinished, and the rules to follow so your edits stay
