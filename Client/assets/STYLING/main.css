@@ -523,6 +523,7 @@ h1 em { display: block; font-weight: 300; }
 
 /* Bottom tab bar: mobile only (shown in responsive.css) */
 .tab-bar { display: none; }
+.tab-sheet { display: none; } /* mobile only; responsive.css turns it on */
 
 /* ==========================================================
    Back to top, reveal, motion
