@@ -164,7 +164,7 @@ ${posts.slice(0, 3).map((b) => `        <a class="svc-card blog-card" href="blog
 const A = c.audit || {};
 const auditEnabled = A.enabled !== false;
 const auditNav = auditEnabled ? `<a class="nav-link" href="audit/">${esc(c.nav?.audit || (EN ? 'Free audit' : 'فحص مجاني'))}</a>` : '';
-const auditTab = auditEnabled ? `<a class="tab-link" href="audit/"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-gauge"/></svg><span>${esc(A.tabLabel || (EN ? 'Audit' : 'فحص'))}</span></a>` : '';
+const auditTab = auditEnabled ? `<a class="sheet-link" href="audit/"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-gauge"/></svg><span>${esc(c.nav?.audit || A.tabLabel || (EN ? 'Audit' : 'فحص مجاني'))}</span></a>` : '';
 const auditFooter = auditEnabled && !EN ? `<p><a href="audit/">${esc(c.nav?.audit || 'فحص مجاني')}</a></p>` : '';
 const auditPromo = auditEnabled && !EN ? `    <section class="audit-promo section-wrap section-block" id="audit">
       <div class="section-heading heading-row">
@@ -187,7 +187,7 @@ const fileVersion = fs.existsSync(path.join(ROOT, 'VERSION')) ? fs.readFileSync(
 ctx.site = { ...ctx.site, version: ctx.site?.version || fileVersion };
 ctx.contact.number = svcOn ? '05' : '04';
 const raw = {
-  servicesSection, blogSection, langToggle: HAS_EN ? (EN ? '<a class="lang-toggle" href="../" hreflang="ar" lang="ar" aria-label="العربية">عربي</a>' : '<a class="lang-toggle" href="en/" hreflang="en" lang="en" aria-label="English">EN</a>') : '', blogHeroBtn: blogOn ? `<a class="button button-quiet blog-btn" href="blog/">${esc(B.title || 'المدونة')} <svg class="icon" aria-hidden="true" focusable="false"><use href="#i-pen"/></svg></a>` : '', blogTab: blogOn ? `<a class="tab-link" href="blog/"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-pen"/></svg><span>${esc(B.title || 'المدونة')}</span></a>` : '', blogFooter: blogOn ? `<p><a href="blog/">${esc(B.title || 'المدونة')}</a></p>` : '', blogNav: blogOn ? `<a class="nav-link" href="blog/">${esc(B.title || 'المدونة')}</a>` : '', servicesNav: svcOn ? `<a class="nav-link" href="#services">${esc(c.nav?.services || 'خدماتي')}</a>` : '', waFloat,
+  servicesSection, blogSection, langToggle: HAS_EN ? (EN ? '<a class="lang-toggle" href="../" hreflang="ar" lang="ar" aria-label="العربية">عربي</a>' : '<a class="lang-toggle" href="en/" hreflang="en" lang="en" aria-label="English">EN</a>') : '', blogHeroBtn: blogOn ? `<a class="button button-quiet blog-btn" href="blog/">${esc(B.title || 'المدونة')} <svg class="icon" aria-hidden="true" focusable="false"><use href="#i-pen"/></svg></a>` : '', blogTab: blogOn ? `<a class="sheet-link" href="blog/"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-pen"/></svg><span>${esc(B.title || 'المدونة')}</span></a>` : '', blogFooter: blogOn ? `<p><a href="blog/">${esc(B.title || 'المدونة')}</a></p>` : '', blogNav: blogOn ? `<a class="nav-link" href="blog/">${esc(B.title || 'المدونة')}</a>` : '', servicesNav: svcOn ? `<a class="nav-link" href="#services">${esc(c.nav?.services || 'خدماتي')}</a>` : '', waFloat,
   auditNav, auditTab, auditFooter, auditPromo,
   projects: projectsHtml, skills: skillsHtml, filters: filtersHtml, social: socialHtml, fontUrl, themeCss,
   whatsappBtn: waOk ? `<a class="contact-email contact-wa" href="https://wa.me/${wa}" target="_blank" rel="noopener noreferrer">${esc(c.contact.whatsappLabel || 'واتساب')}${arrow}</a>` : '',

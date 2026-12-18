@@ -6,7 +6,9 @@
   const root = document.documentElement;
   const header = document.querySelector('.site-header');
   const navLinks = [...document.querySelectorAll('.nav-link')];
-  const tabLinks = [...document.querySelectorAll('.tab-link')];
+  const tabLinks = [...document.querySelectorAll('a.tab-link')];
+  const moreBtn = document.getElementById('tab-more');
+  const tabSheet = document.getElementById('tab-sheet');
   const backToTop = document.querySelector('#back-to-top');
   const themeButton = document.querySelector('#theme-toggle');
   const year = document.querySelector('#year');
@@ -52,6 +54,21 @@
   updateScrollUI();
   backToTop?.addEventListener('click', () => window.scrollTo({ top: 0, behavior: 'smooth' }));
 
+  // Bottom bar: the fourth tab opens a sheet holding the rest of the links.
+  const setSheet = (open) => {
+    if (!moreBtn || !tabSheet) return;
+    tabSheet.hidden = !open;
+    moreBtn.setAttribute('aria-expanded', String(open));
+  };
+  if (moreBtn && tabSheet) {
+    moreBtn.addEventListener('click', (event) => { event.stopPropagation(); setSheet(tabSheet.hidden); });
+    tabSheet.addEventListener('click', (event) => { if (event.target.closest('a')) setSheet(false); });
+    document.addEventListener('click', (event) => {
+      if (!tabSheet.hidden && !event.target.closest('#tab-sheet') && !event.target.closest('#tab-more')) setSheet(false);
+    });
+    document.addEventListener('keydown', (event) => { if (event.key === 'Escape') setSheet(false); });
+  }
+
   // Only in-page links (#section) point at sections. Nav also holds page links
   // ("audit/", "blog/"), which are not valid CSS selectors and used to throw here,
   // killing every script after this point (filters, form, stats).
@@ -74,6 +91,8 @@
           if (active) link.setAttribute('aria-current', 'location');
           else link.removeAttribute('aria-current');
         });
+        // A section that lives in the sheet highlights the "more" tab.
+        if (moreBtn && tabSheet) moreBtn.classList.toggle('active', !!tabSheet.querySelector(`a[href="${activeHref}"]`));
       });
     }, { rootMargin: '-32% 0px -58% 0px', threshold: 0 });
     sections.forEach((section) => sectionObserver.observe(section));

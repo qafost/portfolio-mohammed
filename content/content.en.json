@@ -357,7 +357,8 @@
   "ui": {
     "skip": "Skip to content",
     "navAria": "Main navigation",
-    "tabAria": "Quick navigation"
+    "tabAria": "Quick navigation",
+    "more": "More"
   },
   "availability": {
     "enabled": true,

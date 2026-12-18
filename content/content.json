@@ -357,7 +357,8 @@
   "ui": {
     "skip": "انتقل إلى المحتوى",
     "navAria": "التنقل الرئيسي",
-    "tabAria": "تنقل سريع"
+    "tabAria": "تنقل سريع",
+    "more": "المزيد"
   },
   "availability": {
     "enabled": true,
