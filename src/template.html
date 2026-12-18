@@ -16,18 +16,24 @@
   <meta property="og:type" content="website">
   <meta property="og:title" content="{{seo.title}}">
   <meta property="og:description" content="{{seo.ogDescription}}">
-  <meta property="og:locale" content="ar_EG">
+  <meta property="og:locale" content="{{ogLocale}}">
   <meta property="og:site_name" content="{{seo.siteName}}">
-  <meta property="og:image" content="{{site.url}}{{images.portrait}}">
+  <meta property="og:image" content="{{site.url}}assets/IMAGES/og-image.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="{{brand.nameEn}}">
 
   <!-- Twitter -->
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="{{seo.title}}">
   <meta name="twitter:description" content="{{seo.ogDescription}}">
-  <meta name="twitter:image" content="{{site.url}}{{images.portrait}}">
+  <meta name="twitter:image" content="{{site.url}}assets/IMAGES/og-image.jpg">
 
-  <!-- Canonical -->
-  <link rel="canonical" href="{{site.url}}">
+  <!-- Canonical + language alternates (each language points at itself) -->
+  <link rel="canonical" href="{{{canonicalUrl}}}">
+  {{#if hasEn}}<link rel="alternate" hreflang="ar" href="{{site.url}}">
+  <link rel="alternate" hreflang="en" href="{{site.url}}en/">
+  <link rel="alternate" hreflang="x-default" href="{{site.url}}">{{/if}}
   <link rel="manifest" href="site.webmanifest">
   <link rel="apple-touch-icon" href="assets/IMAGES/icon-192.png">
 

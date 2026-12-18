@@ -317,8 +317,7 @@
     "siteName": "Mohammed Khaled Portfolio"
   },
   "site": {
-    "url": "https://qafost.github.io/portfolio-mohammed/",
-    "version": "3.2.4"
+    "url": "https://qafost.github.io/portfolio-mohammed/"
   },
   "images": {
     "logo": "assets/IMAGES/٢٠٢٥٠٩٠٢_١٤٥٧٥٧.jpg",
@@ -403,7 +402,7 @@
     "okMsg": "Got your message, thanks. The automatic assistant will reply in the chat now, and I'll answer myself soon.",
     "errMsg": "Couldn't send right now. Try again or email me.",
     "hintWorker": "Your message reaches me directly and I will reply.",
-    "waFloat": true,
+    "waFloat": false,
     "waFloatLabel": "WhatsApp",
     "waMessage": "Hello, I saw your portfolio and I'd like to talk to you about a project."
   },

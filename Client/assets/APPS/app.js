@@ -52,8 +52,15 @@
   updateScrollUI();
   backToTop?.addEventListener('click', () => window.scrollTo({ top: 0, behavior: 'smooth' }));
 
+  // Only in-page links (#section) point at sections. Nav also holds page links
+  // ("audit/", "blog/"), which are not valid CSS selectors and used to throw here,
+  // killing every script after this point (filters, form, stats).
   const sections = navLinks
-    .map((link) => document.querySelector(link.getAttribute('href')))
+    .map((link) => {
+      const href = link.getAttribute('href') || '';
+      if (!href.startsWith('#')) return null;
+      try { return document.querySelector(href); } catch (_) { return null; }
+    })
     .filter(Boolean);
 
   if ('IntersectionObserver' in window) {
