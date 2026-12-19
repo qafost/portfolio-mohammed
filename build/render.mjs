@@ -92,7 +92,7 @@ const socialHtml = [
   social.github && `<a href="${attr(url(social.github))}" target="_blank" rel="noopener noreferrer" aria-label="GitHub"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-github"/></svg><span>GitHub</span></a>`,
   social.linkedin && `<a href="${attr(url(social.linkedin))}" target="_blank" rel="noopener noreferrer" aria-label="LinkedIn"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-linkedin"/></svg><span>LinkedIn</span></a>`,
   c.contact?.email && `<a href="mailto:${attr(c.contact.email)}" aria-label="البريد الإلكتروني"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-mail"/></svg><span>${esc(c.footer?.emailLabel || 'Email')}</span></a>`,
-  waOk && `<a href="https://wa.me/${wa}" target="_blank" rel="noopener noreferrer" aria-label="WhatsApp"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-mail"/></svg><span>WhatsApp</span></a>`,
+  waOk && `<a href="https://wa.me/${wa}" target="_blank" rel="noopener noreferrer" aria-label="WhatsApp"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-chat"/></svg><span>WhatsApp</span></a>`,
 ].filter(Boolean).join('\n      ');
 
 // ---- theme

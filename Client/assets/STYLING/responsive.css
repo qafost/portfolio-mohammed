@@ -82,12 +82,12 @@
   h1 { margin-top: 28px; }
   .hero-lower { grid-template-columns: 1fr; margin-top: 56px; gap: 44px; }
 
-  .section-block { padding-block: 84px 24px; margin-top: 56px; }
+  .section-block { padding-block: var(--sp-8) var(--sp-5); margin-top: var(--sp-7); }
   .about { grid-template-columns: 1fr; row-gap: 32px; }
   .about-stats { margin-top: 48px; grid-template-columns: 1fr 1fr; }
   .stat-note { grid-column: 1 / -1; border-top: 1px solid var(--line); border-inline-start: 0 !important; padding-inline-start: 0 !important; }
 
-  .section-heading { margin-bottom: 44px; }
+  .section-heading { margin-bottom: var(--sp-6); }
   .heading-row { flex-direction: column; align-items: flex-start; gap: 18px; }
 
   .skill-card { grid-template-columns: 28px 44px 1fr; row-gap: 2px; }
@@ -107,7 +107,7 @@
   html { scroll-padding-top: 70px; }
   body { font-size: 16px; }
 
-  h1 { font-size: clamp(40px, 12.5vw, 56px); }
+  h1 { font-size: clamp(34px, 10.6vw, 48px); }
   h2 { font-size: clamp(28px, 8.4vw, 38px); }
   .hero-description { font-size: 17px; }
   .hero-actions .button { flex: 1 1 100%; justify-content: center; }
@@ -116,12 +116,14 @@
   .stat strong { font-size: 52px; }
   .stat + .stat { padding-inline-start: 22px; }
 
-  .skill-card h3 { font-size: 21px; }
-  .project-info h3 { font-size: 26px; }
+  /* Type sizes follow the site tokens on mobile too. */
   .project-coming h3 { font-size: 22px; }
 
-  .site-footer { flex-direction: column; align-items: center; text-align: center; gap: 18px; }
-  .site-footer p { max-width: 24em; }
+  .site-footer { gap: var(--sp-5); text-align: center; }
+  .footer-top { flex-direction: column; align-items: center; gap: var(--sp-5); }
+  .footer-links { justify-content: center; gap: var(--sp-3) var(--sp-5); }
+  .footer-bottom { flex-direction: column; gap: var(--sp-2); }
+  .social-links { display: grid; grid-template-columns: repeat(2, max-content); gap: var(--sp-3) var(--sp-6); justify-content: center; justify-items: start; }
   .back-to-top { bottom: calc(84px + env(safe-area-inset-bottom, 0px)); inset-inline-start: 16px; }
 
   /* Keep the project cards centred inside the screen. */
