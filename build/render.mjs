@@ -225,10 +225,10 @@ a{color:inherit}.wrap{max-width:860px;margin:0 auto;padding:24px 20px 80px}
 .top{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:8px 0 28px}
 .back{display:inline-flex;align-items:center;gap:8px;text-decoration:none;border:1px solid var(--line);border-radius:999px;padding:10px 18px;font-size:15px}
 .brand-s{font-weight:500;text-decoration:none}
-.type{color:var(--muted);font-size:15px}h1{font-size:clamp(30px,6vw,52px);font-weight:500;line-height:1.25;margin:6px 0 16px}
+.type{color:var(--muted);font-size:15px}h1{font-size:clamp(30px,6vw,52px);font-weight:300;line-height:1.3;margin:8px 0 16px}
 .lead{font-size:18px;color:var(--muted);max-width:60ch}
-.shots{display:grid;gap:14px;margin:32px 0}.shots img{width:100%;height:auto;border-radius:20px;border:1px solid var(--line);display:block}
-.blk{border-top:1px solid var(--line);padding:22px 0}.blk h2{font-size:15px;font-weight:500;color:var(--muted);margin-bottom:8px}.blk p{font-size:17px;max-width:65ch}
+.shots{display:grid;gap:16px;margin:32px 0}.shots img{width:100%;height:auto;border-radius:16px;border:1px solid var(--line);display:block}
+.blk{border-top:1px solid var(--line);padding:24px 0}.blk h2{font-size:15px;font-weight:500;color:var(--muted);margin-bottom:8px}.blk p{font-size:17px;max-width:65ch}
 .tags{display:flex;flex-wrap:wrap;gap:8px}.tags span{border:1px solid var(--line);border-radius:999px;padding:4px 14px;font-size:14px}
 .acts{display:flex;flex-wrap:wrap;gap:12px;margin-top:28px}.btn{display:inline-flex;align-items:center;min-height:48px;padding:0 24px;border-radius:999px;text-decoration:none;font-weight:500;border:1px solid var(--line)}
 .btn.p{background:var(--accent);color:var(--on-accent);border-color:var(--accent)}`;
@@ -261,7 +261,12 @@ for (const [i, p] of items.entries()) {
   fs.writeFileSync(path.join(dir, 'index.html'), detailPage(p, i));
 }
 // ---- blog: dist/blog/index.html + dist/blog/<slug>/index.html (hidden until there is at least one published post)
-const blogCss = detailCss + `.post{display:block;text-decoration:none;border:1px solid var(--line);border-radius:24px;padding:22px;margin-bottom:14px}.post h2{font-size:22px;font-weight:500;margin:4px 0 6px}.post p{color:var(--muted)}.date{color:var(--muted);font-size:14px}.body p{font-size:18px;max-width:65ch;margin-bottom:18px}`;
+const blogCss = detailCss + `.head{padding-bottom:24px;border-bottom:1px solid var(--line);margin-bottom:32px}.head h1{margin:0 0 12px}.head .lead{margin:0}
+.post{position:relative;display:block;text-decoration:none;border:1px solid var(--line);border-radius:22px;padding:24px;margin-bottom:16px;transition:border-color .25s}
+.post:hover{border-color:var(--accent)}.post:hover h2{color:var(--accent)}
+.post h2{font-size:24px;font-weight:400;margin:8px 0 8px;transition:color .25s}.post p{color:var(--muted);margin:0;max-width:58ch}
+.post .go{position:absolute;inset-inline-end:24px;top:26px;color:var(--subtle);font-size:18px;line-height:1}.post .go{display:none}@media(max-width:640px){.post .go{display:block}}
+.date{color:var(--muted);font-size:14px}.body p{font-size:18px;max-width:65ch;margin-bottom:18px}`;
 const blogShell = (title, desc, back, inner, canonical = '') => `<!doctype html>
 <html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>${esc(title)}</title><meta name="description" content="${attr(desc)}"><meta property="og:title" content="${attr(title)}">
@@ -274,10 +279,10 @@ ${canonical ? `<meta property="og:url" content="${attr(canonical)}"><link rel="c
 ${inner}</div></body></html>`;
 if (blogOn) {
   const emptyMsg = `<p class="lead" style="margin-top:8px">${esc(B.empty || 'لسه مفيش مقالات. أول مقال جاي قريبًا.')}</p>`;
-  const list = !posts.length ? emptyMsg : posts.map((b) => `<a class="post" href="${b.slug}/"><span class="date">${esc(b.date || '')}</span><h2>${esc(b.title)}</h2>${b.summary ? `<p>${esc(b.summary)}</p>` : ''}</a>`).join('');
+  const list = !posts.length ? emptyMsg : posts.map((b) => `<a class="post" href="${b.slug}/"><span class="date">${esc(b.date || '')}</span><h2>${esc(b.title)}</h2>${b.summary ? `<p>${esc(b.summary)}</p>` : ''}<span class="go" aria-hidden="true">&larr;</span></a>`).join('');
   fs.mkdirSync(path.join(OUT, 'blog'), { recursive: true });
   fs.writeFileSync(path.join(OUT, 'blog', 'index.html'), blogShell(`${B.title || 'المدونة'} | ${c.brand?.name || ''}`, B.intro || '', ['../', 'الرئيسية', '../'],
-    `<h1>${esc(B.title || 'المدونة')}</h1>${B.intro ? `<p class="lead">${esc(B.intro)}</p>` : ''}<div style="margin-top:28px">${list}</div>`, SITE + 'blog/'));
+    `<div class="head"><h1>${esc(B.title || 'المدونة')}</h1>${B.intro ? `<p class="lead">${esc(B.intro)}</p>` : ''}</div><div class="list">${list}</div>`, SITE + 'blog/'));
   for (const b of posts) {
     const dir = path.join(OUT, 'blog', b.slug); fs.mkdirSync(dir, { recursive: true });
     const paras = String(b.body || '').split(/\n\s*\n/).map((t) => t.trim()).filter(Boolean).map((t) => `<p>${esc(t).replace(/\n/g, '<br>')}</p>`).join('');
